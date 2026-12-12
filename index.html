@@ -1,0 +1,1481 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PC SALES AI</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%234f46e5'/%3E%3Cpath d='M8 9h16v11H8zM12 25h8M16 20v5' stroke='white' stroke-width='2' fill='none'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ========== 1. DESIGN TOKENS ========== */
+:root{
+  --bg:#0b0e17; --surface:#131827; --surface-2:#1b2235; --border:#2a3350;
+  --text:#eef1f8; --muted:#98a2bd; --primary:#6366f1; --primary-h:#7c7ff5;
+  --accent:#22d3ee; --ok:#34d399; --warn:#fbbf24; --bad:#f87171;
+  --radius:14px; --wrap:1180px;
+}
+:root[data-theme="light"]{
+  --bg:#f5f6fa; --surface:#ffffff; --surface-2:#eef0f7; --border:#dde1ee;
+  --text:#141828; --muted:#5b647d; --primary:#4f46e5; --primary-h:#4338ca;
+  --accent:#0891b2; --ok:#047857; --warn:#92600a; --bad:#b91c1c;
+}
+/* ========== 2. BASE ========== */
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh;display:flex;flex-direction:column}
+a{color:inherit;text-decoration:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+button:disabled{cursor:not-allowed;opacity:.5}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+h1{font-size:clamp(1.8rem,4.5vw,3rem);line-height:1.15;letter-spacing:-.02em}
+h2{font-size:1.4rem;margin-bottom:16px}
+h3{font-size:1rem;line-height:1.35}
+.wrap{width:100%;max-width:var(--wrap);margin:0 auto;padding:0 16px}
+.muted{color:var(--muted)}
+.icon{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+/* ========== 3. HEADER / NAV ========== */
+.demo-bar{background:var(--surface-2);color:var(--warn);font-size:.8rem;text-align:center;padding:6px 16px}
+header{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--border)}
+.head{display:flex;align-items:center;gap:12px;min-height:64px}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;white-space:nowrap}
+.logo .icon{color:var(--accent);width:26px;height:26px}
+.tools{margin-left:auto;display:flex;align-items:center;gap:8px}
+.icon-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;min-width:40px;height:40px;border-radius:10px;border:1px solid var(--border);background:transparent}
+.badge{position:absolute;top:-7px;right:-7px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--primary);color:#fff;font-size:.72rem;font-weight:700;display:grid;place-items:center}
+.lang{display:flex;border:1px solid var(--border);border-radius:10px;overflow:hidden}
+.lang button{border:0;background:transparent;padding:0 9px;height:38px;font-size:.78rem;font-weight:700;color:var(--muted)}
+.lang button[aria-pressed="true"]{background:var(--primary);color:#fff}
+nav{border-top:1px solid var(--border)}
+nav .wrap{position:relative;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav a{display:flex;align-items:center;gap:7px;padding:10px 12px;font-size:.88rem;font-weight:600;color:var(--muted);border-bottom:2px solid transparent;white-space:nowrap}
+nav a[aria-current="page"]{color:var(--text);border-bottom-color:var(--primary)}
+/* ========== 4. COMPONENTS ========== */
+main{flex:1;padding:28px 0 56px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:10px;border:1px solid var(--primary);background:var(--primary);color:#fff;font-weight:600;font-size:.9rem}
+.btn:hover:not(:disabled){background:var(--primary-h)}
+.btn.ghost{background:transparent;color:var(--text);border-color:var(--border)}
+.btn.ghost:hover:not(:disabled){background:var(--surface-2)}
+.hero{background:linear-gradient(130deg,#312e81,#0e7490);color:#fff;border-radius:22px;padding:clamp(24px,6vw,60px);margin-bottom:36px}
+.hero p{max-width:560px;margin:14px 0 24px;opacity:.92}
+.hero .row .btn.ghost{color:#fff;border-color:rgba(255,255,255,.5)}
+.hero .row .btn.ghost:hover{background:rgba(255,255,255,.12)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.section{margin-bottom:40px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(245px,1fr));gap:16px}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px}
+.cat{display:flex;flex-direction:column;align-items:center;gap:8px;padding:8px 8px 12px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);font-size:.85rem;font-weight:600;text-align:center}
+.cat .pic{width:100%;border-radius:9px;aspect-ratio:16/10}
+.cat:hover,.card:hover{border-color:var(--primary)}
+.card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.pic{display:grid;place-items:center;aspect-ratio:16/9;background:var(--surface-2);color:var(--accent)}
+.pic{--tint:#6366f1;background:radial-gradient(circle at 50% 45%,color-mix(in srgb,var(--tint) 45%,#141a2c),#0d1120 85%);overflow:hidden}
+.pic svg,.pic img{width:100%;height:100%;min-height:0}
+.pic img{object-fit:cover}
+.pic{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.t-prebuilt{--tint:#6366f1}.t-cpu{--tint:#f59e0b}.t-gpu{--tint:#22c55e}.t-mb{--tint:#14b8a6}.t-ram{--tint:#a855f7}
+.t-ssd{--tint:#0ea5e9}.t-psu{--tint:#ef4444}.t-case{--tint:#64748b}.t-cooler{--tint:#38bdf8}.t-monitor{--tint:#ec4899}
+.d{fill:#1d2438;stroke:#8b97bd;stroke-width:1.5}.m{fill:#39435f}.l{fill:#cbd5e1}.g{fill:#fbbf24}.a{fill:var(--tint)}
+.w{fill:none;stroke:var(--tint);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.body{display:flex;flex-direction:column;gap:8px;padding:14px;flex:1}
+.kicker{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{font-size:.74rem;padding:2px 8px;border-radius:6px;background:var(--surface-2)}
+.price{font-size:1.15rem;font-weight:800}
+.stock{font-size:.78rem;font-weight:600;color:var(--ok)}
+.stock.low{color:var(--warn)} .stock.out{color:var(--bad)}
+.card .row{margin-top:auto;justify-content:space-between}
+.filters{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:10px;margin-bottom:12px}
+.field{width:100%;height:42px;padding:0 12px;border-radius:10px;border:1px solid var(--border);background:var(--surface)}
+.pills{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.pill{padding:6px 13px;border-radius:999px;border:1px solid var(--border);background:var(--surface);font-size:.82rem;font-weight:600}
+.pill[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+.check{display:flex;align-items:center;gap:8px;font-size:.88rem}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;margin-bottom:16px}
+.panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.cart-layout{display:grid;grid-template-columns:2fr 1fr;gap:20px;align-items:start}
+table{width:100%;border-collapse:collapse;font-size:.9rem}
+td{padding:9px 4px;border-bottom:1px solid var(--border);vertical-align:top}
+td:first-child{color:var(--muted);width:45%}
+.line{display:grid;grid-template-columns:72px 1fr auto auto;gap:14px;align-items:center;padding:14px 0;border-bottom:1px solid var(--border)}
+.line:last-child{border-bottom:0}
+.line .pic{aspect-ratio:1;border-radius:10px}
+.qty{display:flex;align-items:center;gap:6px}
+.qty button{width:32px;height:32px;border-radius:8px;border:1px solid var(--border);background:transparent}
+.qty span{min-width:24px;text-align:center;font-weight:700}
+.sum{display:flex;justify-content:space-between;gap:12px;margin:8px 0}
+.empty{text-align:center;padding:48px 16px}
+.empty .icon{width:52px;height:52px;color:var(--muted);margin-bottom:12px}
+.empty p{max-width:520px;margin:8px auto 20px}
+.stage-tag{display:inline-block;padding:3px 10px;border-radius:999px;border:1px solid var(--warn);color:var(--warn);font-size:.78rem;font-weight:700;margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,150%);background:var(--text);color:var(--bg);padding:11px 18px;border-radius:10px;font-weight:600;font-size:.88rem;transition:transform .25s,visibility .25s;visibility:hidden;z-index:40;max-width:calc(100% - 32px)}
+#toast.show{transform:translate(-50%,0);visibility:visible}
+footer{border-top:1px solid var(--border);padding:20px 0;font-size:.82rem}
+.btn.ghost[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.nav-count{background:var(--primary);color:#fff;border-radius:9px;font-size:.7rem;padding:0 6px}
+.slot{display:grid;grid-template-columns:88px 1fr auto;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid var(--border)}
+.slot:last-child{border-bottom:0}
+.slot .pic{border-radius:10px;aspect-ratio:16/11}
+.slot label{font-weight:700;font-size:.9rem;display:block;margin-bottom:4px}
+.slot .price{font-size:.92rem;text-align:right;min-width:110px}
+.issues{list-style:none;margin:12px 0;font-size:.85rem}
+.issues li{padding:8px 10px;border-radius:8px;border-left:3px solid;background:var(--surface-2);margin-bottom:6px}
+.issues .error{border-color:var(--bad)} .issues .warn{border-color:var(--warn)} .issues .ok{border-color:var(--ok)}
+.meter{height:10px;border-radius:5px;background:var(--surface-2);overflow:hidden;margin:6px 0}
+.meter span{display:block;height:100%;background:var(--ok)}
+.meter span.warn{background:var(--warn)} .meter span.error{background:var(--bad)}
+.scroll{overflow-x:auto}
+.cmp{table-layout:fixed;min-width:calc(130px + var(--cols) * 180px)}
+.cmp th,.cmp td{padding:10px;border-bottom:1px solid var(--border);text-align:left;vertical-align:top;width:auto;color:var(--text)}
+.cmp th:first-child{width:130px;color:var(--muted);font-weight:600}
+.cmp .pic{border-radius:10px;margin-bottom:8px}
+.cmp tr.diff td{background:color-mix(in srgb,var(--primary) 12%,transparent)}
+.cmp td.best{color:var(--ok);font-weight:800}
+.chat{max-width:780px;margin:0 auto;padding:0;overflow:hidden}
+.chat-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 16px;border-bottom:1px solid var(--border)}
+.chat-head h2{margin:0;font-size:1.1rem}
+.chat-head .stage-tag{margin:0}
+.chat-head .btn{margin-left:auto;padding:6px 12px}
+.log{position:relative;height:min(58vh,560px);overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 14px;border-radius:14px;background:var(--surface-2);font-size:.92rem;align-self:flex-start;overflow-wrap:anywhere;flex:none}
+.msg.user{align-self:flex-end;background:var(--primary);color:#fff;white-space:pre-wrap}
+.rec{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;margin-top:8px;padding:8px;background:var(--surface);border-radius:10px}
+.rec .pic{aspect-ratio:16/11;border-radius:8px}
+.rec strong{display:block;font-size:.88rem}
+.msg .row{margin-top:10px}
+.chat-foot{border-top:1px solid var(--border);padding:12px 16px}
+.chat-foot .pills{margin-bottom:10px}
+.chat-form{display:flex;gap:8px}
+.form{display:flex;flex-direction:column;gap:12px}
+.form label{font-weight:600;font-size:.88rem;display:flex;flex-direction:column;gap:4px}
+.form label.check{flex-direction:row;font-weight:500}
+textarea.field{height:auto;padding:10px 12px;font:inherit;color:inherit;resize:vertical}
+.error-text{color:var(--bad);font-weight:600;font-size:.88rem}
+.notice{border:1px solid var(--warn);color:var(--warn);border-radius:10px;padding:10px 14px;font-size:.85rem;margin-bottom:16px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.stat strong{display:block;font-size:1.3rem}
+.bars{display:flex;align-items:flex-end;gap:8px;height:160px}
+.bar{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;height:100%;min-width:0;font-size:.72rem;gap:4px}
+.bar span{width:100%;max-width:48px;background:var(--primary);border-radius:6px 6px 0 0}
+.data{min-width:620px}
+.data th,.data td{padding:9px 8px;border-bottom:1px solid var(--border);text-align:left;vertical-align:middle;width:auto;color:var(--text);font-size:.85rem}
+.data th{color:var(--muted)}
+.data .field{height:34px;min-width:110px}
+.pipeline{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:12px;overflow-x:auto;align-items:start;padding-bottom:8px}
+.column{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:10px;min-width:0}
+.column h3{margin-bottom:8px}
+.deal{background:var(--surface-2);border-radius:10px;padding:10px;margin-top:8px;font-size:.83rem;display:flex;flex-direction:column;gap:6px;overflow-wrap:anywhere}
+.deal .field{height:34px}
+.lead-form{display:grid;grid-template-columns:repeat(4,1fr) auto;gap:8px}
+/* ========== 5. RESPONSIVE ========== */
+@media (max-width:860px){
+  .lead-form{grid-template-columns:1fr}
+  .filters{grid-template-columns:1fr 1fr}
+  .filters .search,.filters select:last-child{grid-column:1/-1}
+  .two,.cart-layout{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  .logo span{display:none}
+  .msg{max-width:96%}
+  .rec{grid-template-columns:44px 1fr}
+  .rec .btn{grid-column:2;justify-self:start}
+  .slot{grid-template-columns:56px 1fr}
+  .slot .price{grid-column:2;text-align:left}
+  .line{grid-template-columns:56px 1fr;row-gap:8px}
+  .line .qty,.line .line-total{grid-column:2}
+}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="demo-bar" id="demoBar"></div>
+<header id="header"></header>
+<main><div class="wrap" id="view"></div></main>
+<footer><div class="wrap muted" id="footer"></div></footer>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript>JavaScript is required.</noscript>
+
+<script>
+'use strict';
+/* =====================================================================
+   PC SALES AI — single-file SPA (Stages 1–4)
+   Sections: CONFIG, I18N, DATA, ICONS, STATE, UTILS, COMPONENTS,
+             VIEWS, ROUTER, EVENTS, INIT
+   ===================================================================== */
+
+/* ---------- CONFIG ----------
+   Public settings only. NEVER put secret API keys in this file.
+   apiBaseUrl will point to your own server-side functions (Stage 5). */
+const CONFIG = Object.freeze({
+  apiBaseUrl: '',          // e.g. 'https://<project>.supabase.co/functions/v1' (enables real chat)
+  demoMode: true,
+  currency: 'UZS',
+  storageKey: 'pcsales.v1',
+  lowStock: 3
+});
+
+/* ---------- I18N: key: [Uzbek, Russian, English] ---------- */
+const LANGS = ['uz','ru','en'];
+const I18N = {
+  demo:['DEMO rejim: mahsulotlar, narxlar va qoldiqlar namunaviy. Haqiqiy ma’lumotlar bazasi ulanmagan.','ДЕМО-режим: товары, цены и остатки примерные. Настоящая база данных не подключена.','DEMO mode: products, prices and stock are sample data. No real database is connected.'],
+  navHome:['Bosh sahifa','Главная','Home'],
+  navCatalog:['Katalog','Каталог','Catalog'],
+  navChat:['AI sotuvchi','AI-продавец','AI Sales'],
+  navBuilder:['PC yig‘ish','Конфигуратор','PC Builder'],
+  navCompare:['Taqqoslash','Сравнение','Compare'],
+  navAdmin:['Admin panel','Админ-панель','Admin'],
+  navCrm:['CRM','CRM','CRM'],
+  navCart:['Savat','Корзина','Cart'],
+  theme:['Mavzuni almashtirish','Сменить тему','Switch theme'],
+  language:['Til','Язык','Language'],
+  heroTitle:['O‘zingizga mos kompyuterni tanlang','Подберите компьютер под свои задачи','Find the PC that fits your work and play'],
+  heroText:['Tayyor kompyuterlar va butlovchi qismlar: o‘yin, ish va ijod uchun.','Готовые ПК и комплектующие для игр, работы и творчества.','Ready-built PCs and components for gaming, office work and creating.'],
+  shopNow:['Katalogni ko‘rish','Открыть каталог','Browse catalog'],
+  askAi:['AI sotuvchidan so‘rash','Спросить AI-продавца','Ask the AI seller'],
+  categories:['Toifalar','Категории','Categories'],
+  featured:['Tayyor kompyuterlar','Готовые компьютеры','Ready-built PCs'],
+  popular:['Ommabop butlovchilar','Популярные комплектующие','Popular components'],
+  all:['Barchasi','Все','All'],
+  cat_prebuilt:['Tayyor PC','Готовые ПК','Ready PCs'],
+  cat_cpu:['Protsessor','Процессоры','Processors'],
+  cat_gpu:['Videokarta','Видеокарты','Graphics cards'],
+  cat_mb:['Ona plata','Материнские платы','Motherboards'],
+  cat_ram:['Operativ xotira','Оперативная память','Memory'],
+  cat_ssd:['SSD disk','SSD-накопители','SSD storage'],
+  cat_psu:['Quvvat bloki','Блоки питания','Power supplies'],
+  cat_case:['Korpus','Корпуса','Cases'],
+  cat_cooler:['Sovutgich','Охлаждение','Coolers'],
+  cat_monitor:['Monitor','Мониторы','Monitors'],
+  search:['Nomi yoki xususiyati bo‘yicha qidirish…','Поиск по названию или характеристике…','Search by name or spec…'],
+  allBrands:['Barcha brendlar','Все бренды','All brands'],
+  anyPrice:['Istalgan narx','Любая цена','Any price'],
+  upTo:['gacha','до','up to'],
+  sortPop:['Avval ommabop','Сначала популярные','Most popular'],
+  sortAsc:['Avval arzon','Сначала дешёвые','Price: low to high'],
+  sortDesc:['Avval qimmat','Сначала дорогие','Price: high to low'],
+  sortName:['Nomi bo‘yicha','По названию','Name A–Z'],
+  onlyStock:['Faqat mavjudlari','Только в наличии','In stock only'],
+  found:['Topildi','Найдено','Found'],
+  reset:['Filtrlarni tozalash','Сбросить фильтры','Reset filters'],
+  nothing:['Hech narsa topilmadi','Ничего не найдено','Nothing found'],
+  nothingHint:['Qidiruv so‘zini yoki filtrlarni o‘zgartirib ko‘ring.','Измените запрос или фильтры.','Try a different search or filters.'],
+  inStock:['Mavjud','В наличии','In stock'],
+  lowStock:['Kam qoldi','Осталось мало','Low stock'],
+  outStock:['Mavjud emas','Нет в наличии','Out of stock'],
+  add:['Savatga','В корзину','Add to cart'],
+  details:['Batafsil','Подробнее','Details'],
+  specs:['Xususiyatlari','Характеристики','Specifications'],
+  includes:['Tarkibi','Комплектация','What is inside'],
+  back:['Katalogga qaytish','Назад в каталог','Back to catalog'],
+  notFound:['Sahifa topilmadi','Страница не найдена','Page not found'],
+  added:['Savatga qo‘shildi','Добавлено в корзину','Added to cart'],
+  maxQty:['Ombordagi barcha mahsulot savatda','Весь доступный остаток уже в корзине','All available stock is already in your cart'],
+  removed:['Savatdan olib tashlandi','Удалено из корзины','Removed from cart'],
+  cartEmpty:['Savat bo‘sh','Корзина пуста','Your cart is empty'],
+  cartEmptyHint:['Katalogdan mahsulot qo‘shing.','Добавьте товары из каталога.','Add something from the catalog.'],
+  summary:['Buyurtma xulosasi','Ваш заказ','Order summary'],
+  items:['Mahsulotlar soni','Количество товаров','Items'],
+  total:['Jami','Итого','Total'],
+  checkout:['Rasmiylashtirish','Оформить заказ','Checkout'],
+  clearCart:['Savatni tozalash','Очистить корзину','Clear cart'],
+  decrease:['Kamaytirish','Уменьшить','Decrease'],
+  increase:['Ko‘paytirish','Увеличить','Increase'],
+  remove:['O‘chirish','Удалить','Remove'],
+  footer:['PC SALES AI — namoyish loyihasi. 4-bosqich.','PC SALES AI — демонстрационный проект. Этап 4.','PC SALES AI — demonstration project. Stage 4.'],
+  builderTitle:['PC yig‘ish','Конфигуратор ПК','PC Builder'],
+  builderHint:['Qismlarni tanlang, moslik avtomatik tekshiriladi.','Выберите детали, совместимость проверяется автоматически.','Pick your parts; compatibility is checked as you go.'],
+  startFrom:['Tayyor to‘plamdan boshlash:','Начать с готовой сборки:','Start from a ready build:'],
+  choose:['— Tanlang —','— Выберите —','— Choose —'],
+  optional:['ixtiyoriy','по желанию','optional'],
+  notCompatible:['mos emas','не подходит','not compatible'],
+  resetBuild:['Tozalash','Очистить','Start over'],
+  buildTotal:['Qismlar jami','Стоимость деталей','Parts total'],
+  feeNote:['Yig‘ish xizmati ({x}) kiritilmagan.','Сборка ({x}) не включена.','Assembly service ({x}) is not included.'],
+  power:['Taxminiy quvvat sarfi','Расчётное потребление','Estimated power draw'],
+  recommended:['Tavsiya etilgan quvvat bloki: kamida {x} Vt','Рекомендуемый блок питания: от {x} Вт','Recommended power supply: {x} W or more'],
+  watts:['Vt','Вт','W'],
+  addBuild:['Yig‘mani savatga qo‘shish','Добавить сборку в корзину','Add build to cart'],
+  buildAdded:['Yig‘ma savatga qo‘shildi','Сборка добавлена в корзину','Build added to cart'],
+  compatOk:['Tanlangan qismlar o‘zaro mos','Выбранные детали совместимы','The selected parts are compatible'],
+  checkNote:['Bu dastlabki tekshiruv. O‘lchamlar va BIOS versiyasini sotuvchi bilan tasdiqlang.','Это предварительная проверка. Размеры и версию BIOS уточните у продавца.','This is a basic check. Confirm dimensions and BIOS version with the seller.'],
+  missing:['Yana tanlang: {x}','Осталось выбрать: {x}','Still to choose: {x}'],
+  e_socket:['Protsessor va ona plata soketi mos emas','Сокет процессора и материнской платы не совпадает','Processor and motherboard sockets do not match'],
+  e_ram:['Xotira turi ona plataga mos emas','Тип памяти не подходит к материнской плате','Memory type does not fit the motherboard'],
+  e_form:['Ona plata bu korpusga sig‘maydi','Материнская плата не помещается в корпус','The motherboard does not fit this case'],
+  e_psu:['Quvvat bloki yetarli emas','Блока питания недостаточно','The power supply is too weak'],
+  w_psu:['Quvvat bloki zaxirasi kam','У блока питания малый запас','The power supply has little headroom'],
+  e_igpu:['Bu protsessorda ichki grafika yo‘q: videokarta tanlang','У процессора нет встроенной графики: выберите видеокарту','This processor has no built-in graphics: add a graphics card'],
+  w_igpu:['Videokartasiz faqat ichki grafika ishlaydi','Без видеокарты будет работать только встроенная графика','Without a graphics card you only get built-in graphics'],
+  e_cooler:['Bu protsessor sovutgichsiz sotiladi: sovutgich tanlang','Процессор поставляется без кулера: выберите охлаждение','This processor ships without a cooler: add one'],
+  w_box:['Protsessor qutisida sovutgich borligini tekshiring','Проверьте, есть ли кулер в коробке процессора','Check that the processor box includes a cooler'],
+  w_hot:['Bu protsessor uchun suyuqlikli sovutish tavsiya etiladi','Для этого процессора рекомендуется жидкостное охлаждение','Liquid cooling is recommended for this processor'],
+  w_bios:['Ona plata BIOS’ini yangilash kerak bo‘lishi mumkin','Может потребоваться обновление BIOS платы','The motherboard may need a BIOS update'],
+  customize:['Konfiguratorda o‘zgartirish','Изменить в конфигураторе','Customize in builder'],
+  compare:['Taqqoslash','Сравнить','Compare'],
+  cmpAdded:['Taqqoslashga qo‘shildi','Добавлено к сравнению','Added to comparison'],
+  cmpRemoved:['Taqqoslashdan olindi','Убрано из сравнения','Removed from comparison'],
+  cmpSame:['Faqat bir toifadagi mahsulotlarni taqqoslash mumkin. Avval ro‘yxatni tozalang.','Сравнивать можно товары одной категории. Сначала очистите список.','Only products from one category can be compared. Clear the list first.'],
+  cmpFull:['Ko‘pi bilan 4 ta mahsulot','Не более 4 товаров','Up to 4 products'],
+  cmpEmpty:['Taqqoslash ro‘yxati bo‘sh','Список сравнения пуст','Nothing to compare yet'],
+  cmpEmptyHint:['Katalogda bir toifadagi 2–4 mahsulotda “Taqqoslash” tugmasini bosing.','Нажмите «Сравнить» у 2–4 товаров одной категории в каталоге.','Press “Compare” on 2 to 4 products of the same category in the catalog.'],
+  cmpClear:['Ro‘yxatni tozalash','Очистить список','Clear list'],
+  onlyDiff:['Faqat farqlari','Только различия','Differences only'],
+  price:['Narxi','Цена','Price'],
+  availability:['Mavjudligi','Наличие','Availability'],
+  brand:['Brend','Бренд','Brand'],
+  chatTitle:['AI sotuvchi','AI-продавец','AI seller'],
+  chatDemo:['DEMO: javoblar oddiy qoidalar asosida, haqiqiy AI emas','ДЕМО: ответы по простым правилам, это не настоящий AI','DEMO: rule-based replies, not a real AI'],
+  chatLive:['Server orqali ulangan','Подключено через сервер','Connected through your server'],
+  chatHello:['Salom! Kompyuter tanlashda yordam beraman. Nima uchun kerak? Byudjetni ham yozishingiz mumkin, masalan: “o‘yin uchun 15 mln”.','Здравствуйте! Помогу подобрать компьютер. Для чего он нужен? Можно сразу назвать бюджет, например: «для игр, 15 млн».','Hello! I can help you choose a computer. What is it for? You can add your budget too, for example: “gaming, 15 million”.'],
+  chatPlaceholder:['Savolingizni yozing…','Напишите ваш вопрос…','Type your question…'],
+  send:['Yuborish','Отправить','Send'],
+  newChat:['Yangi suhbat','Новый чат','New chat'],
+  typing:['Yozmoqda…','Печатает…','Typing…'],
+  p_gaming:['O‘yin','Игры','Gaming'],
+  p_office:['Ofis va o‘qish','Офис и учёба','Office and study'],
+  p_design:['Dizayn va montaj','Дизайн и монтаж','Design and video editing'],
+  askPurpose:['Kompyuter nima uchun kerak?','Для чего нужен компьютер?','What will you use the computer for?'],
+  askBudget:['Byudjetingiz qancha (so‘mda)? Monitor alohida hisoblanadi.','Какой у вас бюджет (в сумах)? Монитор считается отдельно.','What is your budget (in UZS)? The monitor is counted separately.'],
+  mln:['mln','млн','M'],
+  recBuild:['{x} uchun katalogdan mos yig‘ma:','Подходящая сборка из каталога — {x}:','A compatible build from the catalog for {x}:'],
+  recTotal:['Yig‘ish bilan jami: {x}. Monitor va operatsion tizim kirmaydi.','Итого со сборкой: {x}. Монитор и операционная система не входят.','Total with assembly: {x}. Monitor and operating system are not included.'],
+  recReady:['Tayyor variant ham bor:','Есть и готовый вариант:','There is also a ready-built option:'],
+  tooLow:['Bu byudjetga to‘liq yig‘ma chiqmaydi. Eng arzoni yig‘ish bilan {x}. Boshqa byudjet yozing.','В этот бюджет полная сборка не помещается. Самая дешёвая со сборкой — {x}. Назовите другой бюджет.','That budget is too low for a complete build. The cheapest one with assembly is {x}. Try another budget.'],
+  recList:['Mana mos mahsulotlar:','Вот подходящие товары:','Here are matching products:'],
+  noneInBudget:['Bu narxda mavjud mahsulot yo‘q. Eng arzoni:','В пределах этой суммы ничего нет в наличии. Самый дешёвый вариант:','Nothing in stock at that price. The cheapest option is:'],
+  usd:['Narxlar so‘mda. Iltimos, byudjetni so‘mda yozing.','Цены указаны в сумах. Напишите бюджет в сумах.','Prices are in UZS. Please give your budget in UZS.'],
+  faq:['Yetkazib berish, kafolat va to‘lov shartlari bu DEMO versiyada kiritilmagan. Iltimos, sotuvchi bilan aniqlashtiring.','Условия доставки, гарантии и оплаты в этой ДЕМО-версии не заданы. Уточните их у продавца.','Delivery, warranty and payment terms are not set up in this DEMO. Please confirm them with the seller.'],
+  thanks:['Arzimaydi! Yana savol bo‘lsa, yozing.','Пожалуйста! Если будут вопросы, пишите.','You are welcome! Ask me anything else.'],
+  unknown:['Tushunmadim. Maqsad va byudjetni yoki mahsulot nomini yozing, masalan: “videokarta 6 mln gacha”.','Не понял. Напишите задачу и бюджет или название товара, например: «видеокарта до 6 млн».','I did not understand. Tell me the purpose and budget, or a product, for example: “graphics card up to 6 million”.'],
+  offline:['Serverga ulanib bo‘lmadi, DEMO javob:','Сервер недоступен, ДЕМО-ответ:','Could not reach the server, DEMO answer:'],
+  addAll:['Hammasini savatga','Всё в корзину','Add all to cart'],
+  openBuilder:['Konfiguratorda ochish','Открыть в конфигураторе','Open in builder'],
+  orderDemo:['DEMO: buyurtma faqat shu brauzerda saqlanadi. Uni hech kim qabul qilmaydi va to‘lov olinmaydi.','ДЕМО: заказ сохраняется только в этом браузере. Его никто не получит, оплата не списывается.','DEMO: the order is saved only in this browser. Nobody receives it and no payment is taken.'],
+  staffDemo:['DEMO panel: parol himoyasi yo‘q, ma’lumotlar faqat shu brauzerda. Haqiqiy mijoz ma’lumotlarini kiritmang.','ДЕМО-панель: без защиты паролем, данные только в этом браузере. Не вводите настоящие данные клиентов.','DEMO panel: no password protection, data stays in this browser. Do not enter real customer data.'],
+  name:['Ismingiz','Ваше имя','Your name'],
+  phone:['Telefon (+998…)','Телефон (+998…)','Phone (+998…)'],
+  delivery:['Qabul qilish usuli','Способ получения','How to receive it'],
+  d_pickup:['Do‘kondan olib ketish','Самовывоз','Pick up at the store'],
+  d_delivery:['Yetkazib berish (narxi alohida kelishiladi)','Доставка (стоимость согласуется отдельно)','Delivery (cost agreed separately)'],
+  address:['Manzil','Адрес','Address'],
+  payment:['To‘lov (qabul qilganda)','Оплата (при получении)','Payment (on receipt)'],
+  pay_cash:['Naqd','Наличные','Cash'],
+  pay_card:['Karta','Карта','Card'],
+  comment:['Izoh','Комментарий','Comment'],
+  assembly:['PC yig‘ish xizmati','Сборка ПК','PC assembly service'],
+  placeOrder:['Buyurtma berish','Оформить заказ','Place order'],
+  errName:['Ismni kiriting','Введите имя','Enter your name'],
+  errPhone:['Telefon raqamini to‘liq kiriting: +998 XX XXX XX XX','Введите номер полностью: +998 XX XXX XX XX','Enter the full number: +998 XX XXX XX XX'],
+  errAddress:['Manzilni kiriting','Введите адрес','Enter the address'],
+  errStock:['Qoldiq o‘zgardi. Savatni tekshiring.','Остатки изменились. Проверьте корзину.','Stock has changed. Please check your cart.'],
+  orderSaved:['Buyurtma saqlandi','Заказ сохранён','Order saved'],
+  order:['Buyurtma','Заказ','Order'],
+  orders:['Buyurtmalar','Заказы','Orders'],
+  status:['Holati','Статус','Status'],
+  date:['Sana','Дата','Date'],
+  customer:['Mijoz','Клиент','Customer'],
+  customers:['Mijozlar','Клиенты','Customers'],
+  o_new:['Yangi','Новый','New'],
+  o_confirmed:['Tasdiqlangan','Подтверждён','Confirmed'],
+  o_completed:['Yakunlangan','Завершён','Completed'],
+  o_cancelled:['Bekor qilingan','Отменён','Cancelled'],
+  c_new:['Yangi','Новые','New'],
+  c_contacted:['Bog‘lanildi','Связались','Contacted'],
+  c_offer:['Taklif berildi','Предложение','Offer sent'],
+  c_won:['Sotildi','Успешно','Won'],
+  c_lost:['Yo‘qotildi','Отказ','Lost'],
+  addLead:['Qo‘shish','Добавить','Add lead'],
+  interest:['Nimaga qiziqmoqda','Что интересует','Interested in'],
+  amount:['Summa (so‘m)','Сумма (сум)','Amount (UZS)'],
+  note:['Eslatma','Заметка','Note'],
+  manage:['Admin panelda boshqarish','Управлять в админ-панели','Manage in Admin'],
+  revenue:['Tushum (yakunlangan)','Выручка (завершённые)','Revenue (completed)'],
+  openOrders:['Ochiq buyurtmalar','Открытые заказы','Open orders'],
+  avgOrder:['O‘rtacha buyurtma','Средний чек','Average order'],
+  lowCount:['Kam qolgan mahsulotlar','Товары с малым остатком','Low-stock products'],
+  week:['So‘nggi 7 kunlik buyurtmalar (so‘m, mln)','Заказы за 7 дней (млн сум)','Orders in the last 7 days (UZS, million)'],
+  noOrders:['Hozircha buyurtma yo‘q','Заказов пока нет','No orders yet'],
+  products:['Mahsulotlar','Товары','Products'],
+  stockQty:['Qoldiq','Остаток','Stock'],
+  onlyLow:['Faqat kam qolganlar','Только малый остаток','Low stock only'],
+  loadDemo:['Namuna ma’lumot qo‘shish','Добавить примеры','Load sample data'],
+  exportData:['JSON yuklab olish','Скачать JSON','Export JSON'],
+  resetData:['Demo ma’lumotlarni tiklash','Сбросить демо-данные','Reset demo data'],
+  confirmReset:['Barcha buyurtma, mijoz va narx o‘zgarishlari o‘chirilsinmi?','Удалить все заказы, клиентов и изменения цен?','Delete all orders, leads and price changes?'],
+  sample:['namuna','пример','sample'],
+  saved:['Saqlandi','Сохранено','Saved'],
+  /* spec labels */
+  s_cores:['Yadro / oqim','Ядра / потоки','Cores / threads'],
+  s_socket:['Soket','Сокет','Socket'],
+  s_tdp:['Quvvat sarfi (Vt)','Энергопотребление (Вт)','Power draw (W)'],
+  s_vram:['Video xotira (GB)','Видеопамять (ГБ)','Video memory (GB)'],
+  s_ramType:['Xotira turi','Тип памяти','Memory type'],
+  s_form:['Form-faktor','Форм-фактор','Form factor'],
+  s_size:['Hajmi','Объём','Capacity'],
+  s_speed:['Tezligi','Скорость','Speed'],
+  s_iface:['Interfeys','Интерфейс','Interface'],
+  s_watt:['Quvvati (Vt)','Мощность (Вт)','Wattage (W)'],
+  s_cert:['Sertifikat','Сертификат','Certification'],
+  s_type:['Turi','Тип','Type'],
+  s_diag:['Diagonali','Диагональ','Screen size'],
+  s_res:['Ruxsat','Разрешение','Resolution'],
+  s_hz:['Yangilanish chastotasi','Частота обновления','Refresh rate'],
+  v_air:['Havoli','Воздушное','Air'],
+  v_liquid:['Suyuqlikli','Жидкостное','Liquid']
+};
+
+/* ---------- DATA (demo) ----------
+   specs (socket, ramType, watt, ...) plus COMPAT below drive the PC builder.
+   p = price in UZS, q = stock, r = popularity */
+const item = (id,cat,brand,name,p,q,r,specs,parts) => ({id,cat,brand,name,p,q,r,specs,parts});
+const PARTS = [
+  item('r5-5600','cpu','AMD','Ryzen 5 5600',1550000,14,82,{cores:'6 / 12',socket:'AM4',tdp:65}),
+  item('r5-7600','cpu','AMD','Ryzen 5 7600',2500000,11,90,{cores:'6 / 12',socket:'AM5',tdp:65}),
+  item('r7-7800x3d','cpu','AMD','Ryzen 7 7800X3D',4900000,6,95,{cores:'8 / 16',socket:'AM5',tdp:120}),
+  item('r7-9800x3d','cpu','AMD','Ryzen 7 9800X3D',6300000,2,93,{cores:'8 / 16',socket:'AM5',tdp:120}),
+  item('i5-12400f','cpu','Intel','Core i5-12400F',1650000,18,88,{cores:'6 / 12',socket:'LGA1700',tdp:65}),
+  item('i5-14600k','cpu','Intel','Core i5-14600K',3300000,0,76,{cores:'14 / 20',socket:'LGA1700',tdp:125}),
+  item('rtx5060','gpu','NVIDIA','GeForce RTX 5060 8GB',4500000,9,94,{vram:8,tdp:145}),
+  item('rtx5070','gpu','NVIDIA','GeForce RTX 5070 12GB',8200000,5,91,{vram:12,tdp:250}),
+  item('rx9060xt','gpu','AMD','Radeon RX 9060 XT 16GB',5400000,7,84,{vram:16,tdp:160}),
+  item('rx9070xt','gpu','AMD','Radeon RX 9070 XT 16GB',9100000,3,89,{vram:16,tdp:304}),
+  item('b550m','mb','MSI','B550M PRO-VDH',1300000,10,60,{socket:'AM4',ramType:'DDR4',form:'Micro-ATX'}),
+  item('b650m','mb','MSI','PRO B650M-A WIFI',2200000,8,72,{socket:'AM5',ramType:'DDR5',form:'Micro-ATX'}),
+  item('b650-tuf','mb','ASUS','TUF Gaming B650-PLUS WIFI',2900000,4,70,{socket:'AM5',ramType:'DDR5',form:'ATX'}),
+  item('b760m','mb','Gigabyte','B760M DS3H DDR4',1600000,12,66,{socket:'LGA1700',ramType:'DDR4',form:'Micro-ATX'}),
+  item('ram16d4','ram','Kingston','Fury Beast 16GB DDR4-3200',750000,25,75,{size:'16 GB (2×8)',ramType:'DDR4',speed:'3200 MT/s'}),
+  item('ram32d5','ram','Kingston','Fury Beast 32GB DDR5-6000',2100000,13,80,{size:'32 GB (2×16)',ramType:'DDR5',speed:'6000 MT/s'}),
+  item('nv3-1tb','ssd','Kingston','NV3 1TB',950000,30,78,{size:'1 TB',iface:'NVMe PCIe 4.0'}),
+  item('990pro-1tb','ssd','Samsung','990 PRO 1TB',1600000,9,83,{size:'1 TB',iface:'NVMe PCIe 4.0'}),
+  item('p3plus-2tb','ssd','Crucial','P3 Plus 2TB',1900000,3,64,{size:'2 TB',iface:'NVMe PCIe 4.0'}),
+  item('cx650','psu','Corsair','CX650',850000,16,62,{watt:650,cert:'80+ Bronze'}),
+  item('pp12m750','psu','be quiet!','Pure Power 12 M 750W',1500000,7,68,{watt:750,cert:'80+ Gold'}),
+  item('gx850','psu','Seasonic','Focus GX-850',1900000,0,55,{watt:850,cert:'80+ Gold'}),
+  item('ch560','case','DeepCool','CH560',1100000,8,58,{form:'ATX / Micro-ATX'}),
+  item('h5flow','case','NZXT','H5 Flow',1250000,5,61,{form:'ATX / Micro-ATX'}),
+  item('ak400','cooler','DeepCool','AK400',380000,22,73,{type:'v_air'}),
+  item('lf3-360','cooler','Arctic','Liquid Freezer III 360',1450000,4,65,{type:'v_liquid'}),
+  item('lg27gp','monitor','LG','UltraGear 27GP850',3900000,6,71,{diag:'27″',res:'2560×1440',hz:'165 Hz'}),
+  item('aoc24g2','monitor','AOC','24G2',1950000,11,69,{diag:'23.8″',res:'1920×1080',hz:'144 Hz'})
+];
+const ASSEMBLY_FEE = 300000;
+/* Facts for compatibility checks, kept apart from displayed specs.
+   peak = approximate peak power (W), igpu = built-in graphics, box = cooler in the box. */
+const COMPAT = {
+  'r5-5600':{peak:88,igpu:false,box:true},   'r5-7600':{peak:88,igpu:true,box:true},
+  'r7-7800x3d':{peak:162,igpu:true},         'r7-9800x3d':{peak:162,igpu:true},
+  'i5-12400f':{peak:117,igpu:false,box:true},'i5-14600k':{peak:181,igpu:true},
+  'ch560':{boards:['ATX','Micro-ATX']},      'h5flow':{boards:['ATX','Micro-ATX']}
+};
+const BIOS_CHECK = ['r7-9800x3d+b650m','r7-9800x3d+b650-tuf','i5-14600k+b760m'];
+const BASE_WATTS = 100;   // board, memory, drives, fans
+const SLOTS = ['cpu','mb','ram','gpu','ssd','cooler','psu','case','monitor'];
+const REQUIRED = ['cpu','mb','ram','ssd','psu','case'];
+const MAX_COMPARE = 4;
+const byId = list => new Map(list.map(x => [x.id, x]));
+const PART_MAP = byId(PARTS);
+/* Prebuilt price and specs are derived from their parts, so they always agree. */
+function prebuilt(id,name,q,r,parts){
+  const list = parts.map(i => PART_MAP.get(i));
+  const price = list.reduce((s,x) => s + x.p, ASSEMBLY_FEE);
+  const get = cat => list.find(x => x.cat === cat);
+  const specs = {};
+  [get('cpu'),get('gpu'),get('ram'),get('ssd')].filter(Boolean).forEach(x => specs['cat_'+x.cat] = x.name);
+  return item(id,'prebuilt','PC SALES',name,price,q,r,specs,parts);
+}
+const PRODUCTS = [
+  prebuilt('pc-start','Start Gaming',5,96,['r5-5600','rtx5060','b550m','ram16d4','nv3-1tb','cx650','ch560','ak400']),
+  prebuilt('pc-core','Core Gaming',3,98,['r5-7600','rtx5070','b650m','ram32d5','990pro-1tb','pp12m750','h5flow','ak400']),
+  prebuilt('pc-ultra','Ultra Creator',2,87,['r7-7800x3d','rx9070xt','b650-tuf','ram32d5','p3plus-2tb','pp12m750','h5flow','lf3-360']),
+  ...PARTS
+];
+const PRODUCT_MAP = byId(PRODUCTS);
+const CATEGORIES = ['prebuilt','cpu','gpu','mb','ram','ssd','psu','case','cooler','monitor'];
+const PRICE_STEPS = [1000000,3000000,6000000,12000000,25000000];
+
+/* ---------- ICONS (inline, so no CDN is required) ---------- */
+const ICONS = {
+  prebuilt:'<rect x="5" y="2" width="14" height="20" rx="2"/><path d="M9 6h6M9 10h6"/><circle cx="12" cy="17" r="1.5"/>',
+  cpu:'<rect x="6" y="6" width="12" height="12" rx="2"/><path d="M10 10h4v4h-4zM9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/>',
+  gpu:'<path d="M2 4v17M2 7h19v10H2"/><circle cx="9" cy="12" r="3"/><circle cx="17" cy="12" r="2"/><path d="M6 17v3h8v-3"/>',
+  mb:'<rect x="3" y="3" width="18" height="18" rx="2"/><rect x="7" y="7" width="6" height="6"/><path d="M17 7v6M7 17h10"/>',
+  ram:'<path d="M2 7h20v9H2zM6 10v3M10 10v3M14 10v3M18 10v3M5 16v3M9 16v3M15 16v3M19 16v3"/>',
+  ssd:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 14h18M7 17h.01M11 17h6"/>',
+  psu:'<rect x="2" y="5" width="20" height="14" rx="2"/><circle cx="9" cy="12" r="4"/><path d="M17 9v2M17 14v1"/>',
+  case:'<rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="15" r="3.5"/><path d="M9 6h6"/>',
+  cooler:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/><path d="M12 10c-1-4 3-6 4-3s-2 4-2 4M14 13c4 0 4 5 1 5s-3-4-3-4M10 13c-3 3-7 0-5-2s5 0 5 0"/>',
+  monitor:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/>',
+  home:'<path d="M3 11l9-8 9 8M5 10v11h14V10"/>',
+  grid:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/>',
+  chat:'<path d="M4 4h16v12H9l-5 4z"/>',
+  builder:'<path d="M14 6a4 4 0 005 5l-9 9a3 3 0 01-4-4l9-9zM14 6a4 4 0 015-3l-3 3 2 2 3-3a4 4 0 01-2 5"/>',
+  compare:'<path d="M7 4L3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7"/>',
+  admin:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>',
+  crm:'<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0114 0M16 4a4 4 0 010 8M18 15a7 7 0 014 6"/>',
+  cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l3 13h11l3-9H6"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5L19 19M5 19l1.5-1.5M17.5 6.5L19 5"/>',
+  trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 14h10l1-14M9 7V3h6v4"/>'
+};
+const icon = name => `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${ICONS[name] || ''}</svg>`;
+
+/* ---------- CATEGORY PICTURES (original inline SVG) ----------
+   To use real photos, add https URLs here by product id or category:
+   const PHOTOS = { 'rtx5060': 'https://your-site.uz/rtx5060.jpg' };  */
+const PHOTOS = {};
+const rects = (n,x,y,dx,dy,w,h,c,r=1) => Array.from({length:n},(_,i) => `<rect class="${c}" x="${x+i*dx}" y="${y+i*dy}" width="${w}" height="${h}" rx="${r}"/>`).join('');
+const fan = (x,y,r) => `<circle class="d" cx="${x}" cy="${y}" r="${r}"/>` +
+  Array.from({length:7},(_,i) => `<path class="m" transform="rotate(${i*360/7} ${x} ${y})" d="M${x} ${y}q${r*.15} ${-r*.75} ${r*.65} ${-r*.6}q${-r*.05} ${r*.45} ${-r*.65} ${r*.6}z"/>`).join('') +
+  `<circle class="a" cx="${x}" cy="${y}" r="${r*.2}"/>`;
+const ART = {
+  prebuilt: `<rect class="d" x="48" y="8" width="64" height="84" rx="5"/><rect class="m" x="54" y="14" width="40" height="72" rx="2"/>${fan(73,32,11)}<rect class="a" x="58" y="50" width="32" height="10" rx="2"/>${rects(4,59,66,8,0,4,14,'l')}${rects(3,100,20,0,22,6,14,'a',3)}`,
+  cpu: `${rects(8,54,8,7,0,3,9,'g')}${rects(8,54,83,7,0,3,9,'g')}${rects(8,38,23,0,7,9,3,'g')}${rects(8,113,23,0,7,9,3,'g')}<rect class="d" x="45" y="15" width="70" height="70" rx="6"/><rect class="l" x="56" y="26" width="48" height="48" rx="5"/><rect class="a" x="67" y="37" width="26" height="26" rx="3"/><path class="g" d="M59 71v-7l7 7z"/>`,
+  gpu: `<rect class="l" x="10" y="16" width="6" height="74" rx="1"/><rect class="d" x="16" y="24" width="134" height="50" rx="7"/>${fan(46,49,20)}${fan(94,49,20)}<rect class="a" x="122" y="32" width="20" height="4" rx="2"/>${rects(5,124,42,4,0,2,24,'m')}${rects(14,34,74,4,0,2.5,9,'g')}`,
+  mb: `<rect class="d" x="36" y="7" width="88" height="86" rx="4"/><rect class="l" x="56" y="17" width="28" height="28" rx="2"/><rect class="m" x="62" y="23" width="16" height="16"/>${rects(4,92,14,7,0,4,40,'a')}${rects(3,46,56,0,11,48,5,'m')}<rect class="m" x="100" y="62" width="17" height="17" rx="3"/>${rects(5,41,15,0,8,9,5,'l')}<path class="w" d="M56 88h30l8-8h22"/><circle class="g" cx="105" cy="87" r="3"/>`,
+  ram: `${[20,54].map(y => `<rect class="d" x="16" y="${y}" width="128" height="24" rx="3"/><rect class="a" x="16" y="${y}" width="128" height="5" rx="2"/>${rects(6,24,y+9,20,0,14,10,'m')}${rects(22,21,y+24,5.4,0,3,6,'g')}`).join('')}`,
+  ssd: `<rect class="d" x="14" y="33" width="132" height="34" rx="3"/>${rects(5,7,37,0,5.5,8,3,'g')}<rect class="m" x="25" y="39" width="22" height="22" rx="2"/>${rects(2,54,39,36,0,30,22,'l',2)}<rect class="a" x="54" y="46" width="66" height="8"/><circle class="m" cx="140" cy="50" r="5"/><path class="w" d="M22 82h116"/>`,
+  psu: `<rect class="d" x="30" y="17" width="100" height="66" rx="5"/>${fan(67,50,26)}<circle class="w" cx="67" cy="50" r="19"/><rect class="a" x="100" y="28" width="22" height="14" rx="2"/><rect class="m" x="102" y="52" width="18" height="18" rx="3"/>${rects(2,106,57,7,0,3,8,'l')}<path class="w" d="M130 34q18 0 18 18v28M130 48q10 0 10 14v26"/>`,
+  case: `<rect class="d" x="42" y="6" width="76" height="86" rx="5"/><rect class="m" x="49" y="13" width="48" height="72" rx="2"/>${fan(73,32,13)}${fan(73,64,13)}${rects(9,101,16,0,6,12,2,'a')}${rects(2,48,92,52,0,12,5,'l')}`,
+  cooler: `${rects(12,44,22,0,5.5,72,3,'l')}${rects(4,56,14,14,0,6,82,'m',3)}${fan(80,52,31)}`,
+  monitor: `<rect class="d" x="22" y="8" width="116" height="68" rx="4"/><rect class="m" x="27" y="13" width="106" height="58" rx="2"/><circle class="g" cx="108" cy="28" r="7"/><path class="a" d="M27 71l30-34 22 24 14-14 40 24z"/><path class="l" d="M72 76h16l4 14H68z"/><rect class="l" x="56" y="89" width="48" height="4" rx="2"/>`
+};
+const artSvg = cat => `<svg viewBox="0 0 160 100" aria-hidden="true">${ART[cat] || ''}</svg>`;
+function art(cat, id){
+  const url = PHOTOS[id] || PHOTOS[cat];
+  return url ? `<img src="${esc(url)}" alt="" loading="lazy" data-cat="${cat}">` : artSvg(cat);
+}
+
+/* ---------- STATE ---------- */
+/* Storage may be blocked (private mode, sandbox), so every access is guarded. */
+const storage = {
+  load(){ try { return JSON.parse(localStorage.getItem(CONFIG.storageKey)) || {}; } catch { return {}; } },
+  save(data){ try { localStorage.setItem(CONFIG.storageKey, JSON.stringify(data)); } catch { /* memory only */ } }
+};
+/* Saved data is untrusted: keep only known products with sane quantities. */
+function cleanCart(raw){
+  const cart = {};
+  Object.entries(raw && typeof raw === 'object' ? raw : {}).forEach(([id,n]) => {
+    const p = PRODUCT_MAP.get(id);
+    const qty = p ? Math.min(Math.floor(Number(n)) || 0, p.q) : 0;
+    if (qty > 0) cart[id] = qty;
+  });
+  return cart;
+}
+/* Admin price/stock edits are stored as overrides on top of the demo catalog. */
+const BASE = new Map(PRODUCTS.map(x => [x.id, {p:x.p, q:x.q}]));
+const isAmount = n => Number.isInteger(n) && n >= 0 && n <= 1e10;
+function applyOverrides(overrides){
+  [...PARTS, ...PRODUCTS.filter(x => x.parts)].forEach(x => {      // parts first
+    const o = overrides[x.id] || {};
+    const derived = x.parts ? x.parts.reduce((sum,id) => sum + PART_MAP.get(id).p, ASSEMBLY_FEE) : BASE.get(x.id).p;
+    x.p = isAmount(o.p) && o.p > 0 ? o.p : derived;
+    x.q = isAmount(o.q) ? o.q : BASE.get(x.id).q;
+  });
+}
+const ORDER_FLOW = {new:['confirmed','cancelled'], confirmed:['completed','cancelled'], completed:[], cancelled:[]};
+const LEAD_STAGES = ['new','contacted','offer','won','lost'];
+const RECORD_ID = /^[A-Z0-9-]{1,30}$/;
+const str = (v, max=200) => String(v ?? '').slice(0, max);
+const list = v => Array.isArray(v) ? v : [];
+const cleanOrders = raw => list(raw).filter(o => o && RECORD_ID.test(o.id) && Object.hasOwn(ORDER_FLOW, o.status) && isAmount(o.total) && Number.isSafeInteger(o.date))
+  .map(o => ({...o, name:str(o.name,80), phone:str(o.phone,20), address:str(o.address), comment:str(o.comment),
+    items:list(o.items).filter(i => i && PRODUCT_MAP.has(i.id) && isAmount(i.qty) && isAmount(i.price))}));
+const cleanLeads = raw => list(raw).filter(l => l && RECORD_ID.test(l.id) && LEAD_STAGES.includes(l.stage))
+  .map(l => ({id:l.id, stage:l.stage, name:str(l.name,80), phone:str(l.phone,20), interest:str(l.interest), note:str(l.note), amount:isAmount(l.amount) ? l.amount : 0, sample:!!l.sample}));
+
+function cleanBuild(raw){
+  const build = {};
+  SLOTS.forEach(slot => { const x = PART_MAP.get(raw?.[slot]); if (x && x.cat === slot) build[slot] = x.id; });
+  return build;
+}
+function cleanCompare(raw){
+  const list = [...new Set(Array.isArray(raw) ? raw : [])].filter(id => PRODUCT_MAP.has(id));
+  return list.filter(id => PRODUCT_MAP.get(id).cat === PRODUCT_MAP.get(list[0]).cat).slice(0, MAX_COMPARE);
+}
+const saved = storage.load();
+const overrides = saved.overrides && typeof saved.overrides === 'object' ? saved.overrides : {};
+applyOverrides(overrides);
+const browserLang = (navigator.language || '').slice(0,2);
+const defaultFilters = () => ({q:'',cat:'all',brand:'all',max:0,sort:'pop',stock:false});
+const state = {
+  lang: LANGS.includes(saved.lang) ? saved.lang : (LANGS.includes(browserLang) ? browserLang : 'uz'),
+  theme: saved.theme === 'light' ? 'light' : 'dark',
+  cart: cleanCart(saved.cart),
+  filters: defaultFilters(),
+  build: cleanBuild(saved.build),
+  compare: cleanCompare(saved.compare),
+  onlyDiff: false,
+  overrides,
+  orders: cleanOrders(saved.orders),
+  leads: cleanLeads(saved.leads),
+  admin: {q:'', low:false}
+};
+const persist = () => storage.save({lang:state.lang, theme:state.theme, cart:state.cart, build:state.build, compare:state.compare,
+  overrides:state.overrides, orders:state.orders, leads:state.leads});
+
+/* ---------- UTILS ---------- */
+const $ = sel => document.querySelector(sel);
+const t = key => I18N[key] ? I18N[key][LANGS.indexOf(state.lang)] : key;
+const esc = v => String(v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+const money = n => `${num(n)} ${{uz:'so‘m', ru:'сум', en:CONFIG.currency}[state.lang]}`;
+const specValue = v => I18N[v] ? t(v) : v;
+const specLabel = k => k.startsWith('cat_') ? t(k) : t('s_'+k);
+const cartEntries = () => Object.entries(state.cart).map(([id,qty]) => ({p:PRODUCT_MAP.get(id), qty}));
+const cartCount = () => cartEntries().reduce((s,e) => s + e.qty, 0);
+const cartTotal = () => cartEntries().reduce((s,e) => s + e.p.p * e.qty, 0);
+let toastTimer;
+function toast(msg){
+  const el = $('#toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+}
+
+/* ---------- COMPONENTS ---------- */
+function stockLabel(p){
+  if (!p.q) return `<span class="stock out">${t('outStock')}</span>`;
+  if (p.q <= CONFIG.lowStock) return `<span class="stock low">${t('lowStock')}: ${p.q}</span>`;
+  return `<span class="stock">${t('inStock')}</span>`;
+}
+const addButton = p => `<button class="btn" data-action="add" data-id="${p.id}" ${p.q ? '' : 'disabled'}>${icon('cart')}${t('add')}</button>`;
+const compareButton = p => `<button class="btn ghost" data-action="compare" data-id="${p.id}" aria-pressed="${state.compare.includes(p.id)}">${icon('compare')}${t('compare')}</button>`;
+function productCard(p){
+  const chips = Object.values(p.specs).slice(0,3).map(v => `<span class="chip">${esc(specValue(v))}</span>`).join('');
+  return `<article class="card">
+    <a class="pic t-${p.cat}" href="#/product/${p.id}" tabindex="-1" aria-hidden="true">${art(p.cat,p.id)}</a>
+    <div class="body">
+      <div class="kicker">${t('cat_'+p.cat)} · ${esc(p.brand)}</div>
+      <h3><a href="#/product/${p.id}">${esc(p.name)}</a></h3>
+      <div class="chips">${chips}</div>
+      ${stockLabel(p)}
+      <div class="price">${money(p.p)}</div>
+      <div class="row"><a class="btn ghost" href="#/product/${p.id}">${t('details')}</a>${addButton(p)}</div>
+      ${compareButton(p)}
+    </div>
+  </article>`;
+}
+const productGrid = list => `<div class="grid">${list.map(productCard).join('')}</div>`;
+const emptyState = (ic,title,text,extra='') => `<div class="panel empty">${icon(ic)}<h2>${title}</h2><p class="muted">${text}</p>${extra}</div>`;
+
+/* ---------- ROUTES ---------- */
+const NAV = [
+  {path:'',        key:'navHome',    icon:'home'},
+  {path:'catalog', key:'navCatalog', icon:'grid'},
+  {path:'chat',    key:'navChat',    icon:'chat'},
+  {path:'builder', key:'navBuilder', icon:'builder'},
+  {path:'compare', key:'navCompare', icon:'compare'},
+  {path:'crm',     key:'navCrm',     icon:'crm'},
+  {path:'admin',   key:'navAdmin',   icon:'admin'}
+];
+const route = () => {
+  const [path='', param=''] = location.hash.replace(/^#\/?/, '').split('/');
+  return {path, param};
+};
+
+/* ---------- LAYOUT ---------- */
+function renderLayout(){
+  const {path} = route();
+  const active = path === 'product' ? 'catalog' : ['checkout','order'].includes(path) ? 'cart' : path;
+  const count = cartCount();
+  document.documentElement.lang = state.lang;
+  document.documentElement.dataset.theme = state.theme;
+  $('#demoBar').textContent = t('demo');
+  $('#footer').textContent = t('footer');
+  $('#header').innerHTML = `
+    <div class="wrap head">
+      <a class="logo" href="#/" aria-label="PC SALES AI">${icon('cpu')}<span>PC SALES AI</span></a>
+      <div class="tools">
+        <div class="lang" role="group" aria-label="${t('language')}">
+          ${LANGS.map(l => `<button data-action="lang" data-lang="${l}" aria-pressed="${l===state.lang}">${l.toUpperCase()}</button>`).join('')}
+        </div>
+        <button class="icon-btn" data-action="theme" aria-label="${t('theme')}" title="${t('theme')}">${icon('sun')}</button>
+        <a class="icon-btn" href="#/cart" aria-label="${t('navCart')}: ${count}" title="${t('navCart')}">${icon('cart')}${count ? `<span class="badge">${count}</span>` : ''}</a>
+      </div>
+    </div>
+    <nav><div class="wrap">
+      ${NAV.map(n => `<a href="#/${n.path}" ${n.path===active ? 'aria-current="page"' : ''}>${icon(n.icon)}${t(n.key)}${n.path==='compare' && state.compare.length ? `<span class="nav-count">${state.compare.length}</span>` : ''}</a>`).join('')}
+    </div></nav>`;
+  /* keep the active tab visible on narrow screens */
+  const bar = $('nav .wrap'), tab = bar.querySelector('[aria-current]');
+  if (tab) bar.scrollLeft = tab.offsetLeft - (bar.clientWidth - tab.offsetWidth) / 2;
+}
+
+/* ---------- VIEWS ---------- */
+function homeView(){
+  const popular = PARTS.slice().sort((a,b) => b.r - a.r).slice(0,4);
+  return `
+    <section class="hero">
+      <h1>${t('heroTitle')}</h1>
+      <p>${t('heroText')}</p>
+      <div class="row">
+        <a class="btn" href="#/catalog">${icon('grid')}${t('shopNow')}</a>
+        <a class="btn ghost" href="#/chat">${icon('chat')}${t('askAi')}</a>
+      </div>
+    </section>
+    <section class="section">
+      <h2>${t('categories')}</h2>
+      <div class="cats">${CATEGORIES.map(c => `<a class="cat" href="#/catalog" data-action="pick-cat" data-cat="${c}"><span class="pic t-${c}">${art(c)}</span>${t('cat_'+c)}</a>`).join('')}</div>
+    </section>
+    <section class="section"><h2>${t('featured')}</h2>${productGrid(PRODUCTS.filter(p => p.cat==='prebuilt'))}</section>
+    <section class="section"><h2>${t('popular')}</h2>${productGrid(popular)}</section>`;
+}
+
+function filterProducts(){
+  const f = state.filters;
+  const q = f.q.trim().toLowerCase();
+  const sorters = {
+    pop:(a,b) => b.r - a.r, asc:(a,b) => a.p - b.p,
+    desc:(a,b) => b.p - a.p, name:(a,b) => a.name.localeCompare(b.name)
+  };
+  return PRODUCTS.filter(p => {
+    const haystack = [p.name, p.brand, t('cat_'+p.cat), ...Object.values(p.specs).map(specValue)].join(' ').toLowerCase();
+    return (f.cat === 'all' || p.cat === f.cat)
+      && (f.brand === 'all' || p.brand === f.brand)
+      && (!f.max || p.p <= f.max)
+      && (!f.stock || p.q > 0)
+      && q.split(/\s+/).every(word => haystack.includes(word));
+  }).sort(sorters[f.sort]);
+}
+
+/* Only the results are redrawn while filtering, so inputs keep focus. */
+function renderResults(){
+  const list = filterProducts();
+  $('#count').textContent = `${t('found')}: ${list.length}`;
+  $('#results').innerHTML = list.length ? productGrid(list) : emptyState('grid', t('nothing'), t('nothingHint'));
+}
+
+function catalogView(){
+  const f = state.filters;
+  const option = (value,label,current) => `<option value="${esc(value)}" ${String(value)===String(current) ? 'selected' : ''}>${esc(label)}</option>`;
+  const brands = [...new Set(PRODUCTS.map(p => p.brand))].sort();
+  return `
+    <h2>${t('navCatalog')}</h2>
+    <div class="pills">
+      ${['all',...CATEGORIES].map(c => `<button class="pill" data-action="cat" data-cat="${c}" aria-pressed="${f.cat===c}">${c==='all' ? t('all') : t('cat_'+c)}</button>`).join('')}
+    </div>
+    <div class="filters">
+      <label class="search"><span class="sr-only">${t('search')}</span>
+        <input class="field" type="search" data-filter="q" value="${esc(f.q)}" placeholder="${t('search')}"></label>
+      <select class="field" data-filter="brand" aria-label="${t('allBrands')}">
+        ${option('all',t('allBrands'),f.brand)}${brands.map(b => option(b,b,f.brand)).join('')}
+      </select>
+      <select class="field" data-filter="max" aria-label="${t('anyPrice')}">
+        ${option(0,t('anyPrice'),f.max)}${PRICE_STEPS.map(v => option(v, state.lang==='uz' ? `${money(v)} ${t('upTo')}` : `${t('upTo')} ${money(v)}`, f.max)).join('')}
+      </select>
+      <select class="field" data-filter="sort" aria-label="${t('sortPop')}">
+        ${option('pop',t('sortPop'),f.sort)}${option('asc',t('sortAsc'),f.sort)}${option('desc',t('sortDesc'),f.sort)}${option('name',t('sortName'),f.sort)}
+      </select>
+    </div>
+    <div class="toolbar">
+      <label class="check"><input type="checkbox" data-filter="stock" ${f.stock ? 'checked' : ''}>${t('onlyStock')}</label>
+      <span class="muted" id="count" role="status"></span>
+      <button class="btn ghost" data-action="reset">${t('reset')}</button>
+    </div>
+    <div id="results"></div>`;
+}
+
+function productView(id){
+  const p = PRODUCT_MAP.get(id);
+  if (!p) return notFoundView();
+  const rows = Object.entries(p.specs).map(([k,v]) => `<tr><td>${specLabel(k)}</td><td>${esc(specValue(v))}</td></tr>`).join('');
+  const parts = p.parts ? `<section class="panel section" style="margin-top:20px"><h2>${t('includes')}</h2><table><tbody>
+      ${p.parts.map(i => PART_MAP.get(i)).map(x => `<tr><td>${t('cat_'+x.cat)}</td><td><a href="#/product/${x.id}">${esc(x.brand)} ${esc(x.name)}</a></td></tr>`).join('')}
+    </tbody></table></section>` : '';
+  return `
+    <p style="margin-bottom:14px"><a class="btn ghost" href="#/catalog">← ${t('back')}</a></p>
+    <div class="two">
+      <div class="card"><div class="pic t-${p.cat}" style="aspect-ratio:4/3">${art(p.cat,p.id)}</div></div>
+      <div class="panel">
+        <div class="kicker">${t('cat_'+p.cat)} · ${esc(p.brand)}</div>
+        <h1 style="font-size:1.7rem;margin:6px 0 10px">${esc(p.name)}</h1>
+        ${stockLabel(p)}
+        <div class="price" style="font-size:1.6rem;margin:8px 0 16px">${money(p.p)}</div>
+        <div class="row">${addButton(p)}${compareButton(p)}
+        ${p.parts ? `<a class="btn ghost" href="#/builder" data-action="load-build" data-id="${p.id}">${icon('builder')}${t('customize')}</a>` : ''}</div>
+        <h3 style="margin:22px 0 6px">${t('specs')}</h3>
+        <table><tbody>${rows}</tbody></table>
+      </div>
+    </div>${parts}`;
+}
+
+function cartView(){
+  const entries = cartEntries();
+  if (!entries.length) {
+    return emptyState('cart', t('cartEmpty'), t('cartEmptyHint'), `<a class="btn" href="#/catalog">${t('shopNow')}</a>`);
+  }
+  return `
+    <h2>${t('navCart')}</h2>
+    <div class="cart-layout">
+      <div class="panel">${entries.map(({p,qty}) => `
+        <div class="line">
+          <div class="pic t-${p.cat}">${art(p.cat,p.id)}</div>
+          <div><h3><a href="#/product/${p.id}">${esc(p.name)}</a></h3><div class="muted">${money(p.p)}</div></div>
+          <div class="qty">
+            <button data-action="dec" data-id="${p.id}" aria-label="${t('decrease')}: ${esc(p.name)}" ${qty<=1 ? 'disabled' : ''}>−</button>
+            <span>${qty}</span>
+            <button data-action="inc" data-id="${p.id}" aria-label="${t('increase')}: ${esc(p.name)}" ${qty>=p.q ? 'disabled' : ''}>+</button>
+            <button data-action="remove" data-id="${p.id}" aria-label="${t('remove')}: ${esc(p.name)}">${icon('trash')}</button>
+          </div>
+          <strong class="line-total">${money(p.p*qty)}</strong>
+        </div>`).join('')}
+      </div>
+      <aside class="panel">
+        <h2>${t('summary')}</h2>
+        <div class="sum"><span class="muted">${t('items')}</span><span>${cartCount()}</span></div>
+        <div class="sum price"><span>${t('total')}</span><span>${money(cartTotal())}</span></div>
+        <a class="btn" style="width:100%;margin:10px 0" href="#/checkout">${t('checkout')}</a>
+        <button class="btn ghost" style="width:100%" data-action="clear">${t('clearCart')}</button>
+      </aside>
+    </div>`;
+}
+
+/* ---------- PC BUILDER ---------- */
+const fill = (key, x) => t(key).replace('{x}', x);
+function evaluate(build){
+  const part = slot => PART_MAP.get(build[slot]);
+  const [cpu,mb,ram,gpu,psu,box,cooler] = ['cpu','mb','ram','gpu','psu','case','cooler'].map(part);
+  const facts = cpu ? COMPAT[cpu.id] : null;
+  const issues = [];
+  const add = (level, key, ...slots) => issues.push({level, key, slots});
+  if (cpu && mb && cpu.specs.socket !== mb.specs.socket) add('error','e_socket','cpu','mb');
+  if (ram && mb && ram.specs.ramType !== mb.specs.ramType) add('error','e_ram','ram','mb');
+  if (mb && box && !COMPAT[box.id].boards.includes(mb.specs.form)) add('error','e_form','mb','case');
+  const watts = (cpu || gpu) ? (facts?.peak || 0) + (gpu?.specs.tdp || 0) + BASE_WATTS : 0;
+  const recommended = Math.ceil(watts * 1.3 / 50) * 50;
+  if (psu && watts > psu.specs.watt) add('error','e_psu','psu','cpu','gpu');
+  else if (psu && recommended > psu.specs.watt) add('warn','w_psu','psu');
+  if (cpu && !gpu) facts.igpu ? add('warn','w_igpu','gpu') : add('error','e_igpu','gpu');
+  if (cpu && !cooler) facts.box ? add('warn','w_box','cooler') : add('error','e_cooler','cooler');
+  if (cpu && cooler && facts.peak > 150 && cooler.specs.type === 'v_air') add('warn','w_hot','cooler');
+  if (cpu && mb && BIOS_CHECK.includes(`${cpu.id}+${mb.id}`)) add('warn','w_bios','mb');
+  const missing = REQUIRED.filter(slot => !build[slot]);
+  const errors = issues.filter(i => i.level === 'error');
+  return {issues, errors, missing, watts, recommended, psuWatt:psu?.specs.watt || 0};
+}
+const buildParts = () => SLOTS.map(s => PART_MAP.get(state.build[s])).filter(Boolean);
+
+function slotRow(slot){
+  const current = PART_MAP.get(state.build[slot]);
+  const options = PARTS.filter(x => x.cat === slot).map(x => {
+    const bad = evaluate({...state.build, [slot]:x.id}).errors.some(i => i.slots.includes(slot));
+    const note = !x.q ? ` — ${t('outStock')}` : bad ? ` — ⚠ ${t('notCompatible')}` : '';
+    return `<option value="${x.id}" ${current?.id===x.id ? 'selected' : ''} ${x.q ? '' : 'disabled'}>${esc(x.brand+' '+x.name)} · ${money(x.p)}${note}</option>`;
+  }).join('');
+  const optional = REQUIRED.includes(slot) || slot==='gpu' || slot==='cooler' ? '' : ` <span class="muted">(${t('optional')})</span>`;
+  return `<div class="slot">
+    <div class="pic t-${slot}">${art(slot, current?.id)}</div>
+    <div><label for="slot-${slot}">${t('cat_'+slot)}${optional}</label>
+      <select class="field" id="slot-${slot}" data-slot="${slot}"><option value="">${t('choose')}</option>${options}</select></div>
+    <div class="price">${current ? money(current.p) : '—'}</div>
+  </div>`;
+}
+
+function builderView(){
+  const r = evaluate(state.build);
+  const parts = buildParts();
+  const total = parts.reduce((s,x) => s + x.p, 0);
+  const ready = parts.length && !r.errors.length && !r.missing.length && parts.every(x => x.q > 0);
+  const level = r.psuWatt && r.watts > r.psuWatt ? 'error' : r.psuWatt && r.recommended > r.psuWatt ? 'warn' : '';
+  const pct = r.watts ? Math.min(100, Math.round(r.watts / (r.psuWatt || r.recommended) * 100)) : 0;
+  const lines = parts.length ? r.issues.map(i => `<li class="${i.level}">${t(i.key)}</li>`) : [];
+  if (parts.length && r.missing.length) lines.push(`<li class="warn">${fill('missing', r.missing.map(s => t('cat_'+s)).join(', '))}</li>`);
+  if (ready) lines.unshift(`<li class="ok">${t('compatOk')}</li>`);
+  return `
+    <h2>${t('builderTitle')}</h2>
+    <p class="muted" style="margin:-8px 0 14px">${t('builderHint')}</p>
+    <div class="row" style="margin-bottom:16px"><span class="muted">${t('startFrom')}</span>
+      ${PRODUCTS.filter(p => p.parts).map(p => `<button class="pill" data-action="load-build" data-id="${p.id}">${esc(p.name)}</button>`).join('')}
+      <button class="pill" data-action="reset-build">${t('resetBuild')}</button>
+    </div>
+    <div class="cart-layout">
+      <div class="panel">${SLOTS.map(slotRow).join('')}</div>
+      <aside class="panel">
+        <div class="sum price"><span>${t('buildTotal')}</span><span>${money(total)}</span></div>
+        <p class="muted" style="font-size:.8rem">${fill('feeNote', money(ASSEMBLY_FEE))}</p>
+        <div class="sum" style="margin-top:16px"><span>${t('power')}</span><strong>≈ ${r.watts} ${t('watts')}</strong></div>
+        <div class="meter" aria-hidden="true"><span class="${level}" style="width:${pct}%"></span></div>
+        ${r.watts ? `<p class="muted" style="font-size:.8rem">${fill('recommended', r.recommended)}</p>` : ''}
+        <ul class="issues" aria-live="polite">${lines.join('')}</ul>
+        <button class="btn" style="width:100%" data-action="add-build" ${ready ? '' : 'disabled'}>${icon('cart')}${t('addBuild')}</button>
+        <p class="muted" style="font-size:.8rem;margin-top:8px">${t('checkNote')}</p>
+      </aside>
+    </div>`;
+}
+
+/* ---------- COMPARISON ---------- */
+function compareView(){
+  const list = state.compare.map(id => PRODUCT_MAP.get(id));
+  if (!list.length) return emptyState('compare', t('cmpEmpty'), t('cmpEmptyHint'), `<a class="btn" href="#/catalog">${t('shopNow')}</a>`);
+  const cheapest = Math.min(...list.map(p => p.p));
+  const keys = [...new Set(list.flatMap(p => Object.keys(p.specs)))];
+  const rows = [
+    {label:t('price'), values:list.map(p => money(p.p)), best:list.map(p => list.length>1 && p.p===cheapest)},
+    {label:t('availability'), values:list.map(stockLabel), raw:list.map(p => p.q>CONFIG.lowStock ? 'in' : p.q)},
+    {label:t('brand'), values:list.map(p => esc(p.brand))},
+    ...keys.map(k => ({label:specLabel(k), values:list.map(p => k in p.specs ? esc(specValue(p.specs[k])) : '—')}))
+  ].map(row => ({...row, diff:new Set(row.raw || row.values).size > 1}));
+  const shown = state.onlyDiff && list.length > 1 ? rows.filter(r => r.diff) : rows;
+  return `
+    <h2>${t('navCompare')} · ${t('cat_'+list[0].cat)}</h2>
+    <div class="toolbar">
+      <label class="check"><input type="checkbox" data-diff ${state.onlyDiff ? 'checked' : ''}>${t('onlyDiff')}</label>
+      <button class="btn ghost" data-action="clear-compare">${t('cmpClear')}</button>
+    </div>
+    <div class="panel scroll"><table class="cmp" style="--cols:${list.length}">
+      <thead><tr><th></th>${list.map(p => `<th scope="col">
+        <div class="pic t-${p.cat}">${art(p.cat,p.id)}</div>
+        <a href="#/product/${p.id}">${esc(p.name)}</a>
+        <div class="row" style="margin-top:8px">${addButton(p)}
+        <button class="icon-btn" data-action="uncompare" data-id="${p.id}" aria-label="${t('remove')}: ${esc(p.name)}">${icon('trash')}</button></div></th>`).join('')}</tr></thead>
+      <tbody>${shown.map(r => `<tr class="${r.diff ? 'diff' : ''}"><th scope="row">${r.label}</th>${r.values.map((v,i) => `<td class="${r.best?.[i] ? 'best' : ''}">${v}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>`;
+}
+
+/* ---------- AI SALES CHAT ----------
+   DEMO mode: simple keyword rules over the catalog, nothing leaves the browser.
+   If CONFIG.apiBaseUrl is set, messages go to YOUR server: POST {base}/chat
+   body {message, lang, history} -> {reply}. The AI key stays on that server. */
+const newChat = () => ({messages:[{from:'bot', type:'text', key:'chatHello'}], purpose:null, budget:0, awaiting:'purpose', busy:false});
+let chat = newChat();
+const PURPOSES = ['gaming','office','design'];
+const BUDGETS = [10,14,20,28];
+const PURPOSE_WORDS = {
+  design:/dizayn|design|montaj|editing|render|\b3d\b|дизайн|монтаж|рендер/,
+  gaming:/o'yin|oyin|gam(e|ing)|игр|гейм/,
+  office:/ofis|office|o'qish|oqish|ish uchun|study|school|\bwork\b|офис|учеб|учёб|работ/
+};
+const CATEGORY_WORDS = {
+  gpu:/videokarta|video karta|graphics|\bgpu\b|видеокарт/,
+  cpu:/protsessor|prosessor|processor|\bcpu\b|процессор/,
+  mb:/ona plata|motherboard|материнск|материнк/,
+  ram:/operativ|\bram\b|memory|оперативк|оперативн/,
+  ssd:/\bssd\b|\bdisk|накопител|диск/,
+  psu:/quvvat blok|blok pitaniya|power supply|\bpsu\b|блок питания/,
+  case:/korpus|\bcase\b|корпус/,
+  cooler:/sovutgich|cooler|cooling|кулер|охлажд/,
+  monitor:/monitor|монитор/,
+  prebuilt:/tayyor|prebuilt|ready|готов/
+};
+const normalize = text => text.toLowerCase().replace(/[‘’ʻʼ`´]/g, "'");
+const firstMatch = (map, text) => Object.keys(map).find(k => map[k].test(text));
+
+/* "15 mln", "15,5 млн", "15 000 000" -> number of so'm */
+function parseBudget(text, awaiting){
+  let m = text.match(/(\d+(?:[.,]\d+)?)\s*(mln|million|миллион|млн|m(?![a-zа-я]))/);
+  if (m) return Math.round(parseFloat(m[1].replace(',','.')) * 1e6);
+  m = text.match(/\d{1,3}(?:[ .,]\d{3}){2,}|\d{6,}/);
+  if (m) return Number(m[0].replace(/\D/g,''));
+  m = awaiting === 'budget' && text.trim().match(/^\d{1,3}$/);
+  return m ? Number(m[0]) * 1e6 : 0;
+}
+/* Exact model words such as "5070", "7600" or "7800x3d". */
+function findModels(text){
+  const words = new Set(text.split(/[^a-z0-9]+/));
+  return PRODUCTS.filter(p => p.name.toLowerCase().split(/[^a-z0-9]+/)
+    .some(w => w.length >= 4 && /\d/.test(w) && !/^ddr\d$/.test(w) && words.has(w)));
+}
+
+/* Tries every processor/board/memory/graphics mix and keeps compatible ones. */
+function allBuilds(purpose){
+  const stock = cat => PARTS.filter(x => x.cat === cat && x.q > 0).sort((a,b) => a.p - b.p);
+  const [ssd] = stock('ssd'), [box] = stock('case');
+  const builds = [];
+  stock('cpu').forEach(cpu => stock('mb').forEach(mb => stock('ram').forEach(ram => [null,...stock('gpu')].forEach(gpu => {
+    if (!gpu && purpose !== 'office') return;
+    const b = {cpu:cpu.id, mb:mb.id, ram:ram.id, ssd:ssd.id, case:box.id};
+    if (gpu) b.gpu = gpu.id;
+    const facts = COMPAT[cpu.id];
+    if (!facts.box) {
+      const cooler = stock('cooler').find(c => facts.peak <= 150 || c.specs.type === 'v_liquid');
+      if (cooler) b.cooler = cooler.id;
+    }
+    const need = evaluate(b).recommended;
+    const psu = stock('psu').find(x => x.specs.watt >= need);
+    if (!psu) return;
+    b.psu = psu.id;
+    const check = evaluate(b);
+    if (check.errors.length || check.missing.length) return;
+    const parts = SLOTS.map(slot => PART_MAP.get(b[slot])).filter(Boolean);
+    const total = parts.reduce((sum,x) => sum + x.p, ASSEMBLY_FEE);
+    const score = purpose === 'gaming' ? (gpu?.p || 0) * 2 + cpu.p
+                : purpose === 'design' ? cpu.p * 1.5 + (gpu?.p || 0) + ram.p
+                : -total;                      // office: cheapest that works
+    builds.push({ids:parts.map(x => x.id), total, score});
+  }))));
+  return builds;
+}
+function recommend(purpose, budget){
+  const builds = allBuilds(purpose);
+  const fits = builds.filter(b => b.total <= budget).sort((a,b) => b.score - a.score || a.total - b.total);
+  if (!fits.length) return {type:'tooLow', min:Math.min(...builds.map(b => b.total))};
+  const ready = purpose === 'office' ? null
+    : PRODUCTS.filter(p => p.parts && p.q > 0 && p.p <= budget).sort((a,b) => b.p - a.p)[0];
+  return {type:'build', purpose, ids:fits[0].ids, total:fits[0].total, ready:ready?.id};
+}
+
+function demoReply(raw){
+  const text = normalize(raw);
+  const models = findModels(text);
+  const purpose = firstMatch(PURPOSE_WORDS, text);
+  const category = firstMatch(CATEGORY_WORDS, text);
+  const budget = parseBudget(text, chat.awaiting);
+  const say = key => ({type:'text', key});
+  if (/\$|usd|dollar|доллар/.test(text)) return say('usd');
+  if (/yetkaz|kafolat|to'lov|delivery|warranty|payment|достав|гарант|оплат|рассроч|muddatli/.test(text)) return say('faq');
+  if (/rahmat|thank|спасибо/.test(text)) return say('thanks');
+  if (models.length) return {type:'list', key:'recList', ids:models.slice(0,3).map(p => p.id)};
+  if (category) {
+    const ddr = text.match(/ddr[45]/)?.[0].toUpperCase();   // honour a requested memory type
+    const all = PRODUCTS.filter(p => p.cat === category && p.q > 0 && (!ddr || !p.specs.ramType || p.specs.ramType === ddr));
+    const fits = all.filter(p => !budget || p.p <= budget).sort((a,b) => b.r - a.r).slice(0,3);
+    return fits.length ? {type:'list', key:'recList', ids:fits.map(p => p.id)}
+      : {type:'list', key:'noneInBudget', ids:[all.sort((a,b) => a.p - b.p)[0].id]};
+  }
+  if (purpose) chat.purpose = purpose;
+  if (budget) chat.budget = budget;
+  if (purpose || budget) {
+    if (!chat.purpose) { chat.awaiting = 'purpose'; return say('askPurpose'); }
+    if (!chat.budget) { chat.awaiting = 'budget'; return say('askBudget'); }
+    const reply = recommend(chat.purpose, chat.budget);
+    chat.awaiting = reply.type === 'tooLow' ? 'budget' : null;
+    return reply;
+  }
+  if (/salom|assalom|hello|\bhi\b|привет|здравств/.test(text)) { chat.awaiting = 'purpose'; return say('chatHello'); }
+  return say('unknown');
+}
+
+async function sendMessage(value){
+  const text = value.trim().slice(0,300);
+  if (!text || chat.busy) return;
+  const current = chat;           // "New chat" may replace it while we wait
+  current.messages.push({from:'user', text});
+  if (!CONFIG.apiBaseUrl) current.messages.push({from:'bot', ...demoReply(text)});
+  else {
+    current.busy = true;
+    refreshChat();
+    try {
+      const history = current.messages.filter(m => m.from === 'user' || m.type === 'server').slice(-10)
+        .map(m => ({role:m.from === 'user' ? 'user' : 'assistant', content:m.text}));
+      const res = await fetch(`${CONFIG.apiBaseUrl}/chat`, {method:'POST', headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({message:text, lang:state.lang, history}), signal:AbortSignal.timeout(20000)});
+      const data = await res.json();
+      if (!res.ok || typeof data.reply !== 'string') throw new Error('Bad reply');
+      current.messages.push({from:'bot', type:'server', text:data.reply});
+    } catch {
+      if (chat === current) current.messages.push({from:'bot', type:'text', key:'offline'}, {from:'bot', ...demoReply(text)});
+    }
+    current.busy = false;
+  }
+  if (chat === current) refreshChat();
+}
+
+const recRow = p => `<div class="rec">
+  <div class="pic t-${p.cat}">${art(p.cat,p.id)}</div>
+  <div><strong><a href="#/product/${p.id}">${esc(p.brand+' '+p.name)}</a></strong>${money(p.p)} · ${stockLabel(p)}</div>
+  <button class="btn ghost" data-action="add" data-id="${p.id}" ${p.q ? '' : 'disabled'} aria-label="${t('add')}: ${esc(p.name)}">${icon('cart')}</button>
+</div>`;
+function messageHtml(m, i){
+  if (m.from === 'user') return `<div class="msg user">${esc(m.text)}</div>`;
+  let body = '';
+  if (m.type === 'server') body = esc(m.text);
+  if (m.type === 'text') body = t(m.key);
+  if (m.type === 'tooLow') body = fill('tooLow', money(m.min));
+  if (m.type === 'list') body = t(m.key) + m.ids.map(id => recRow(PRODUCT_MAP.get(id))).join('');
+  if (m.type === 'build') body = fill('recBuild', t('p_'+m.purpose).toLowerCase())
+    + m.ids.map(id => recRow(PART_MAP.get(id))).join('')
+    + `<p style="margin-top:10px"><strong>${fill('recTotal', money(m.total))}</strong></p>
+       <div class="row"><button class="btn" data-action="chat-add" data-i="${i}">${icon('cart')}${t('addAll')}</button>
+       <a class="btn ghost" href="#/builder" data-action="chat-build" data-i="${i}">${icon('builder')}${t('openBuilder')}</a></div>`
+    + (m.ready ? `<p style="margin-top:12px">${t('recReady')}</p>${recRow(PRODUCT_MAP.get(m.ready))}` : '');
+  return `<div class="msg">${body}</div>`;
+}
+function chips(){
+  const chip = (text,label) => `<button class="pill" data-action="say" data-text="${esc(text)}">${label}</button>`;
+  if (chat.awaiting === 'budget') return BUDGETS.map(n => chip(`${n} ${t('mln')}`, `${n} ${t('mln')}`)).join('');
+  return PURPOSES.map(x => chip(t('p_'+x), t('p_'+x))).join('');
+}
+const chatView = () => `
+  <section class="panel chat">
+    <div class="chat-head">${icon('chat')}<h2>${t('chatTitle')}</h2>
+      <span class="stage-tag">${t(CONFIG.apiBaseUrl ? 'chatLive' : 'chatDemo')}</span>
+      <button class="btn ghost" data-action="new-chat">${t('newChat')}</button></div>
+    <div class="log" id="log" role="log" aria-live="polite"></div>
+    <div class="chat-foot">
+      <div class="pills" id="chips"></div>
+      <form class="chat-form" id="chatForm" autocomplete="off">
+        <input class="field" id="chatInput" maxlength="300" aria-label="${t('chatPlaceholder')}" placeholder="${t('chatPlaceholder')}">
+        <button class="btn" type="submit">${t('send')}</button>
+      </form>
+    </div>
+  </section>`;
+/* Redraws only messages and chips, so the typed text and focus stay. */
+function refreshChat(){
+  const log = $('#log');
+  if (!log) return;
+  log.innerHTML = chat.messages.map(messageHtml).join('') + (chat.busy ? `<div class="msg muted">${t('typing')}</div>` : '');
+  $('#chips').innerHTML = chips();
+  const mine = log.querySelectorAll('.msg.user');
+  log.scrollTop = mine.length ? mine[mine.length-1].offsetTop - 12 : 0;
+}
+
+/* ---------- CHECKOUT ---------- */
+function setStock(id, q){ state.overrides[id] = {...state.overrides[id], q}; applyOverrides(state.overrides); }
+const newId = prefix => `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2,5)}`.toUpperCase();
+const formatDate = ms => { const d = new Date(ms), z = n => String(n).padStart(2,'0'); return `${z(d.getDate())}.${z(d.getMonth()+1)}.${d.getFullYear()} ${z(d.getHours())}:${z(d.getMinutes())}`; };
+const options = (values, prefix, current) => values.map(v => `<option value="${v}" ${v===current ? 'selected' : ''}>${t(prefix+v)}</option>`).join('');
+
+function checkoutView(){
+  if (!cartCount()) return cartView();
+  return `
+    <h2>${t('checkout')}</h2>
+    <div class="notice">${t('orderDemo')}</div>
+    <div class="cart-layout">
+      <form class="panel form" id="checkoutForm" novalidate>
+        <label>${t('name')}<input class="field" name="name" autocomplete="name" maxlength="80" required></label>
+        <label>${t('phone')}<input class="field" name="phone" type="tel" autocomplete="tel" maxlength="20" placeholder="+998 90 123 45 67" required></label>
+        <label>${t('delivery')}<select class="field" name="delivery">${options(['pickup','delivery'],'d_')}</select></label>
+        <label>${t('address')}<input class="field" name="address" autocomplete="street-address" maxlength="200"></label>
+        <label>${t('payment')}<select class="field" name="payment">${options(['cash','card'],'pay_')}</select></label>
+        <label>${t('comment')}<textarea class="field" name="comment" rows="2" maxlength="200"></textarea></label>
+        <label class="check"><input type="checkbox" name="assembly">${t('assembly')} (+${money(ASSEMBLY_FEE)})</label>
+        <p class="error-text" id="formError" role="alert"></p>
+        <button class="btn" type="submit">${t('placeOrder')}</button>
+      </form>
+      <aside class="panel"><h2>${t('summary')}</h2>
+        ${cartEntries().map(({p,qty}) => `<div class="sum"><span>${esc(p.name)} × ${qty}</span><span>${money(p.p*qty)}</span></div>`).join('')}
+        <div class="sum price" style="margin-top:14px"><span>${t('total')}</span><span id="orderTotal">${money(cartTotal())}</span></div>
+      </aside>
+    </div>`;
+}
+function normalizePhone(value){
+  const digits = value.replace(/\D/g,'');
+  if (digits.length === 9) return '+998' + digits;
+  return digits.length === 12 && digits.startsWith('998') ? '+' + digits : '';
+}
+function submitOrder(form){
+  const data = Object.fromEntries(new FormData(form));
+  const name = data.name.trim(), phone = normalizePhone(data.phone), address = data.address.trim();
+  const fail = (key, field) => { $('#formError').textContent = t(key); if (field) form.elements[field].focus(); };
+  if (name.length < 2) return fail('errName','name');
+  if (!phone) return fail('errPhone','phone');
+  if (data.delivery === 'delivery' && !address) return fail('errAddress','address');
+  const entries = cartEntries();
+  if (!entries.length || entries.some(e => e.qty > e.p.q)) return fail('errStock');
+  const fee = data.assembly ? ASSEMBLY_FEE : 0;
+  const order = {id:newId('PC'), date:Date.now(), status:'new', name, phone, address, comment:data.comment.trim(),
+    delivery:data.delivery, payment:data.payment, fee, total:cartTotal() + fee,
+    items:entries.map(e => ({id:e.p.id, qty:e.qty, price:e.p.p}))};
+  entries.forEach(e => setStock(e.p.id, e.p.q - e.qty));
+  state.orders.unshift(order);
+  state.cart = {};
+  persist();
+  location.hash = `#/order/${order.id}`;
+}
+function orderView(id){
+  const o = state.orders.find(x => x.id === id);
+  if (!o) return notFoundView();
+  return `<div class="panel" style="max-width:640px;margin:0 auto">
+    <h2>${t('orderSaved')}: ${o.id}</h2>
+    <div class="notice">${t('orderDemo')}</div>
+    <table><tbody>
+      ${o.items.map(i => `<tr><td>${esc(PRODUCT_MAP.get(i.id).name)} × ${i.qty}</td><td>${money(i.price*i.qty)}</td></tr>`).join('')}
+      ${o.fee ? `<tr><td>${t('assembly')}</td><td>${money(o.fee)}</td></tr>` : ''}
+      <tr><td>${t('total')}</td><td class="price">${money(o.total)}</td></tr>
+      <tr><td>${t('status')}</td><td>${t('o_'+o.status)}</td></tr>
+    </tbody></table>
+    <p style="margin-top:16px"><a class="btn" href="#/catalog">${t('shopNow')}</a></p></div>`;
+}
+
+/* ---------- ADMIN ---------- */
+function statsHtml(){
+  const valid = state.orders.filter(o => o.status !== 'cancelled');
+  const sum = arr => arr.reduce((n,o) => n + o.total, 0);
+  const cards = [
+    ['revenue', money(sum(valid.filter(o => o.status === 'completed')))],
+    ['openOrders', valid.filter(o => o.status !== 'completed').length],
+    ['avgOrder', money(valid.length ? Math.round(sum(valid) / valid.length) : 0)],
+    ['lowCount', PRODUCTS.filter(p => p.q <= CONFIG.lowStock).length]
+  ];
+  const days = Array.from({length:7}, (_,i) => { const d = new Date(); d.setHours(0,0,0,0); d.setDate(d.getDate() - 6 + i); return d; });
+  const values = days.map(d => sum(valid.filter(o => new Date(o.date).toDateString() === d.toDateString())));
+  const max = Math.max(1, ...values);
+  return `<div class="stats">${cards.map(([k,v]) => `<div class="panel stat"><span class="muted">${t(k)}</span><strong>${v}</strong></div>`).join('')}</div>
+    <div class="panel section"><h3 style="margin-bottom:12px">${t('week')}</h3>
+      <div class="bars">${days.map((d,i) => `<div class="bar"><b>${values[i] ? (values[i]/1e6).toFixed(1) : '0'}</b><span style="height:${Math.round(values[i]/max*110)}px"></span><small class="muted">${d.getDate()}.${d.getMonth()+1}</small></div>`).join('')}</div></div>`;
+}
+function ordersHtml(){
+  if (!state.orders.length) return `<p class="muted">${t('noOrders')}</p>`;
+  return `<div class="scroll"><table class="data"><thead><tr>${['order','date','customer','products','total','status'].map(k => `<th>${t(k)}</th>`).join('')}</tr></thead><tbody>
+    ${state.orders.map(o => `<tr><td>${o.id}${o.sample ? ` <span class="chip">${t('sample')}</span>` : ''}</td><td>${formatDate(o.date)}</td>
+      <td>${esc(o.name)}<br><span class="muted">${esc(o.phone)}</span>${o.address ? `<br>${esc(o.address)}` : ''}${o.comment ? `<br><em>${esc(o.comment)}</em>` : ''}</td>
+      <td>${o.items.map(i => `${esc(PRODUCT_MAP.get(i.id).name)} × ${i.qty}`).join('<br>')}${o.fee ? `<br>${t('assembly')}` : ''}</td>
+      <td>${money(o.total)}</td>
+      <td><select class="field" data-order="${o.id}" aria-label="${t('status')} ${o.id}" ${ORDER_FLOW[o.status].length ? '' : 'disabled'}>${options([o.status,...ORDER_FLOW[o.status]],'o_',o.status)}</select></td></tr>`).join('')}
+    </tbody></table></div>`;
+}
+function productRows(){
+  const q = state.admin.q.trim().toLowerCase();
+  return PRODUCTS.filter(p => `${p.brand} ${p.name} ${t('cat_'+p.cat)}`.toLowerCase().includes(q) && (!state.admin.low || p.q <= CONFIG.lowStock))
+    .map(p => `<tr><td>${esc(p.brand+' '+p.name)}</td><td>${t('cat_'+p.cat)}</td>
+      <td><input class="field" type="number" min="1" step="10000" value="${p.p}" data-edit="p" data-id="${p.id}" aria-label="${t('price')}: ${esc(p.name)}"></td>
+      <td><input class="field" type="number" min="0" step="1" value="${p.q}" data-edit="q" data-id="${p.id}" aria-label="${t('stockQty')}: ${esc(p.name)}"></td></tr>`).join('');
+}
+const adminView = () => `
+  <h2>${t('navAdmin')}</h2>
+  <div class="notice">${t('staffDemo')}</div>
+  <div class="row section" style="margin-bottom:16px">
+    <button class="btn ghost" data-action="load-demo">${t('loadDemo')}</button>
+    <button class="btn ghost" data-action="export">${t('exportData')}</button>
+    <button class="btn ghost" data-action="reset-data">${t('resetData')}</button>
+  </div>
+  <div id="stats">${statsHtml()}</div>
+  <section class="panel section"><h2>${t('orders')}</h2>${ordersHtml()}</section>
+  <section class="panel"><h2>${t('products')}</h2>
+    <div class="row" style="margin-bottom:10px">
+      <input class="field" style="max-width:340px" type="search" data-admin="q" value="${esc(state.admin.q)}" placeholder="${t('search')}" aria-label="${t('search')}">
+      <label class="check"><input type="checkbox" data-admin="low" ${state.admin.low ? 'checked' : ''}>${t('onlyLow')}</label>
+    </div>
+    <div class="scroll" style="max-height:480px;overflow:auto"><table class="data"><thead><tr><th>${t('products')}</th><th>${t('categories')}</th><th>${t('price')}</th><th>${t('stockQty')}</th></tr></thead>
+      <tbody id="productRows">${productRows()}</tbody></table></div>
+  </section>`;
+
+/* ---------- CRM ---------- */
+const ORDER_STAGE = {new:'new', confirmed:'offer', completed:'won', cancelled:'lost'};
+function crmView(){
+  const deals = [
+    ...state.orders.map(o => ({order:true, id:o.id, stage:ORDER_STAGE[o.status], name:o.name, phone:o.phone, amount:o.total, sample:o.sample,
+      interest:o.items.map(i => PRODUCT_MAP.get(i.id).name).join(', ')})),
+    ...state.leads
+  ];
+  const card = d => `<article class="deal">
+    <strong>${esc(d.name)}${d.sample ? ` <span class="chip">${t('sample')}</span>` : ''}</strong>
+    <span class="muted">${esc(d.phone)}</span><span>${esc(d.interest)}</span><b>${money(d.amount)}</b>
+    ${d.order ? `<span class="muted">${t('order')} ${d.id}</span><a href="#/admin">${t('manage')} →</a>`
+      : `<input class="field" data-note="${d.id}" value="${esc(d.note)}" maxlength="200" placeholder="${t('note')}" aria-label="${t('note')}">
+         <div class="row" style="flex-wrap:nowrap"><select class="field" data-lead="${d.id}" aria-label="${t('status')}">${options(LEAD_STAGES,'c_',d.stage)}</select>
+         <button class="icon-btn" data-action="del-lead" data-id="${d.id}" aria-label="${t('remove')}: ${esc(d.name)}">${icon('trash')}</button></div>`}
+  </article>`;
+  const customers = new Map();
+  state.orders.filter(o => o.status !== 'cancelled').forEach(o => {
+    const c = customers.get(o.phone) || {name:o.name, count:0, total:0};
+    c.count++; c.total += o.total; customers.set(o.phone, c);
+  });
+  return `
+    <h2>${t('navCrm')}</h2>
+    <div class="notice">${t('staffDemo')}</div>
+    <form class="panel lead-form section" id="leadForm" style="margin-bottom:16px">
+      <input class="field" name="name" required maxlength="80" placeholder="${t('customer')}" aria-label="${t('customer')}">
+      <input class="field" name="phone" type="tel" required maxlength="20" placeholder="${t('phone')}" aria-label="${t('phone')}">
+      <input class="field" name="interest" maxlength="200" placeholder="${t('interest')}" aria-label="${t('interest')}">
+      <input class="field" name="amount" type="number" min="0" max="10000000000" step="1" placeholder="${t('amount')}" aria-label="${t('amount')}">
+      <button class="btn" type="submit">${t('addLead')}</button>
+    </form>
+    <div class="pipeline section">${LEAD_STAGES.map(stage => {
+      const group = deals.filter(d => d.stage === stage);
+      return `<section class="column"><h3>${t('c_'+stage)} (${group.length})</h3><div class="muted" style="font-size:.8rem">${money(group.reduce((n,d) => n + d.amount, 0))}</div>${group.map(card).join('')}</section>`;
+    }).join('')}</div>
+    <section class="panel"><h2>${t('customers')} (${customers.size})</h2>
+      ${customers.size ? `<div class="scroll"><table class="data"><thead><tr><th>${t('customer')}</th><th>${t('phone')}</th><th>${t('orders')}</th><th>${t('total')}</th></tr></thead>
+        <tbody>${[...customers].map(([phone,c]) => `<tr><td>${esc(c.name)}</td><td>${esc(phone)}</td><td>${c.count}</td><td>${money(c.total)}</td></tr>`).join('')}</tbody></table></div>`
+      : `<p class="muted">${t('noOrders')}</p>`}
+    </section>`;
+}
+
+/* Sample records are marked and never change stock. */
+function loadDemo(){
+  if (state.orders.some(o => o.sample) || state.leads.some(l => l.sample)) return;
+  const day = 864e5;
+  [['pc-start','completed',5],['rtx5070','completed',3],['pc-core','confirmed',1],['990pro-1tb','new',0]].forEach(([id,status,ago],i) => {
+    const price = PRODUCT_MAP.get(id).p;
+    state.orders.push({id:`DEMO-${i+1}`, sample:true, date:Date.now() - ago*day, status, name:`Demo ${i+1}`, phone:`+99800000000${i+1}`,
+      address:'', comment:'', delivery:'pickup', payment:'cash', fee:0, total:price, items:[{id, qty:1, price}]});
+  });
+  state.orders.sort((a,b) => b.date - a.date);
+  state.leads.push(
+    {id:'DEMO-L1', sample:true, stage:'contacted', name:'Demo 5', phone:'+998000000005', interest:'Gaming PC', note:'', amount:14000000},
+    {id:'DEMO-L2', sample:true, stage:'offer', name:'Demo 6', phone:'+998000000006', interest:'Office PC ×3', note:'', amount:30000000});
+  persist();
+}
+
+const notFoundView = () => emptyState('grid', t('notFound'), '404', `<a class="btn" href="#/">${t('navHome')}</a>`);
+
+/* ---------- ROUTER / RENDER ---------- */
+function render(){
+  const {path,param} = route();
+  const views = { '':homeView, catalog:catalogView, product:() => productView(param), cart:cartView, builder:builderView, compare:compareView, chat:chatView,
+    checkout:checkoutView, order:() => orderView(param), admin:adminView, crm:crmView };
+  renderLayout();
+  $('#view').innerHTML = (Object.hasOwn(views, path) ? views[path] : notFoundView)();
+  if (path === 'catalog') renderResults();
+  if (path === 'chat') refreshChat();
+}
+
+/* Re-render without losing keyboard focus on the control that was used. */
+function renderKeepingFocus(el){
+  const sel = ['action','id','lang','cat'].filter(k => el.dataset[k]).map(k => `[data-${k}="${el.dataset[k]}"]`).join('');
+  render();
+  if (sel) $(sel)?.focus();
+}
+
+/* ---------- ACTIONS ---------- */
+function setQty(id, qty){
+  const p = PRODUCT_MAP.get(id);
+  if (!p) return;
+  if (qty <= 0) delete state.cart[id];
+  else state.cart[id] = Math.min(qty, p.q);
+  if (!state.cart[id]) delete state.cart[id];
+  persist();
+}
+/* All or nothing: a build is not added if any part is already at its stock limit. */
+function addAll(parts){
+  if (parts.some(p => (state.cart[p.id] || 0) >= p.q)) return toast(t('maxQty'));
+  parts.forEach(p => setQty(p.id, (state.cart[p.id] || 0) + 1));
+  renderLayout();
+  toast(t('buildAdded'));
+}
+const ACTIONS = {
+  lang: el => { state.lang = el.dataset.lang; persist(); renderKeepingFocus(el); },
+  theme: el => { state.theme = state.theme === 'dark' ? 'light' : 'dark'; persist(); renderKeepingFocus(el); },
+  add: el => {
+    const id = el.dataset.id, p = PRODUCT_MAP.get(id), have = state.cart[id] || 0;
+    if (have >= p.q) return toast(t('maxQty'));
+    setQty(id, have + 1);
+    renderLayout();           // only the badge changes; keep the page as is
+    toast(`${t('added')}: ${p.name}`);
+  },
+  inc: el => { setQty(el.dataset.id, state.cart[el.dataset.id] + 1); renderKeepingFocus(el); },
+  dec: el => { setQty(el.dataset.id, state.cart[el.dataset.id] - 1); renderKeepingFocus(el); },
+  remove: el => { setQty(el.dataset.id, 0); render(); toast(t('removed')); },
+  clear: () => { state.cart = {}; persist(); render(); },
+  cat: el => { state.filters.cat = el.dataset.cat; renderKeepingFocus(el); },
+  'pick-cat': el => { state.filters = {...defaultFilters(), cat:el.dataset.cat}; },  // link then navigates
+  reset: el => { state.filters = defaultFilters(); renderKeepingFocus(el); },
+  'load-build': el => {
+    state.build = cleanBuild(Object.fromEntries(PRODUCT_MAP.get(el.dataset.id).parts.map(id => [PART_MAP.get(id).cat, id])));
+    persist();
+    if (el.tagName === 'BUTTON') renderKeepingFocus(el);   // links navigate on their own
+  },
+  'reset-build': el => { state.build = {}; persist(); renderKeepingFocus(el); },
+  'add-build': () => addAll(buildParts()),
+  say: el => { sendMessage(el.dataset.text); $('#chatInput').focus(); },
+  'load-demo': el => { loadDemo(); renderKeepingFocus(el); },
+  export: () => {
+    const blob = new Blob([JSON.stringify({orders:state.orders, leads:state.leads, overrides:state.overrides}, null, 2)], {type:'application/json'});
+    const link = Object.assign(document.createElement('a'), {href:URL.createObjectURL(blob), download:'pc-sales-demo.json'});
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
+  },
+  'reset-data': el => {
+    if (!confirm(t('confirmReset'))) return;
+    state.orders = []; state.leads = []; state.overrides = {};
+    applyOverrides(state.overrides);
+    state.cart = cleanCart(state.cart);
+    persist(); renderKeepingFocus(el);
+  },
+  'del-lead': el => { state.leads = state.leads.filter(l => l.id !== el.dataset.id); persist(); render(); },
+  'new-chat': el => { chat = newChat(); renderKeepingFocus(el); },
+  'chat-add': el => addAll(chat.messages[el.dataset.i].ids.map(id => PART_MAP.get(id))),
+  'chat-build': el => {
+    state.build = cleanBuild(Object.fromEntries(chat.messages[el.dataset.i].ids.map(id => [PART_MAP.get(id).cat, id])));
+    persist();
+  },
+  compare: el => {
+    const id = el.dataset.id, on = state.compare.includes(id);
+    if (!on && state.compare.length) {
+      if (PRODUCT_MAP.get(state.compare[0]).cat !== PRODUCT_MAP.get(id).cat) return toast(t('cmpSame'));
+      if (state.compare.length >= MAX_COMPARE) return toast(t('cmpFull'));
+    }
+    state.compare = on ? state.compare.filter(x => x !== id) : [...state.compare, id];
+    persist();
+    renderLayout();
+    document.querySelectorAll(`[data-action="compare"][data-id="${id}"]`).forEach(b => b.setAttribute('aria-pressed', !on));
+    toast(t(on ? 'cmpRemoved' : 'cmpAdded'));
+  },
+  uncompare: el => { state.compare = state.compare.filter(x => x !== el.dataset.id); persist(); render(); },
+  'clear-compare': () => { state.compare = []; persist(); render(); }
+};
+
+/* ---------- EVENTS (delegated) ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if (el && Object.hasOwn(ACTIONS, el.dataset.action)) ACTIONS[el.dataset.action](el);
+});
+document.addEventListener('submit', e => {
+  const form = e.target;
+  if (!['chatForm','checkoutForm','leadForm'].includes(form.id)) return;
+  e.preventDefault();
+  if (form.id === 'checkoutForm') return submitOrder(form);
+  if (form.id === 'leadForm') {
+    const d = Object.fromEntries(new FormData(form));
+    if (!d.name.trim() || !d.phone.trim()) return;
+    state.leads.unshift(...cleanLeads([{...d, id:newId('L'), stage:'new', note:'', amount:Math.round(Number(d.amount)) || 0}]));
+    persist(); render(); toast(t('saved'));
+    return;
+  }
+  const input = $('#chatInput');
+  if (chat.busy) return;
+  sendMessage(input.value);
+  input.value = '';
+});
+function onFilter(e){
+  const key = e.target.dataset.filter;
+  if (!key) return;
+  state.filters[key] = key === 'stock' ? e.target.checked : key === 'max' ? Number(e.target.value) : e.target.value;
+  renderResults();
+}
+document.addEventListener('input', onFilter);
+document.addEventListener('change', onFilter);
+document.addEventListener('change', e => {
+  const {slot} = e.target.dataset;
+  if (slot) {
+    if (e.target.value) state.build[slot] = e.target.value; else delete state.build[slot];
+    persist(); render(); $(`#slot-${slot}`)?.focus();
+  } else if ('diff' in e.target.dataset) {
+    state.onlyDiff = e.target.checked; render(); $('[data-diff]')?.focus();
+  }
+});
+/* Checkout total, admin edits, order status and lead fields. */
+document.addEventListener('change', e => {
+  const el = e.target, {order, lead, note, edit, admin} = el.dataset;
+  if (el.name === 'assembly') $('#orderTotal').textContent = money(cartTotal() + (el.checked ? ASSEMBLY_FEE : 0));
+  if (order) {
+    const o = state.orders.find(x => x.id === order);
+    if (!o || !ORDER_FLOW[o.status].includes(el.value)) return;
+    if (el.value === 'cancelled' && !o.sample) o.items.forEach(i => setStock(i.id, PRODUCT_MAP.get(i.id).q + i.qty));
+    o.status = el.value;
+    persist(); render(); $(`[data-order="${order}"]`)?.focus();
+  }
+  if (lead) {
+    state.leads.find(l => l.id === lead).stage = el.value;
+    persist(); render(); $(`[data-lead="${lead}"]`)?.focus();
+  }
+  if (note) { state.leads.find(l => l.id === note).note = el.value; persist(); }
+  if (edit) {
+    const p = PRODUCT_MAP.get(el.dataset.id), value = Number(el.value);
+    if (el.value === '' || !isAmount(value) || (edit === 'p' && !value)) { el.value = p[edit]; return; }
+    state.overrides[p.id] = {...state.overrides[p.id], [edit]:value};
+    applyOverrides(state.overrides);
+    state.cart = cleanCart(state.cart);
+    persist(); renderLayout(); $('#stats').innerHTML = statsHtml(); toast(t('saved'));
+    // prebuilt prices follow their parts, so refresh the other price boxes in place
+    document.querySelectorAll('[data-edit="p"]').forEach(x => { x.value = PRODUCT_MAP.get(x.dataset.id).p; });
+  }
+  if (admin === 'low') { state.admin.low = el.checked; $('#productRows').innerHTML = productRows(); }
+});
+document.addEventListener('input', e => {
+  if (e.target.dataset.admin === 'q') { state.admin.q = e.target.value; $('#productRows').innerHTML = productRows(); }
+});
+/* A photo that fails to load falls back to the drawn picture. */
+document.addEventListener('error', e => {
+  if (e.target.tagName === 'IMG' && e.target.dataset.cat) e.target.outerHTML = artSvg(e.target.dataset.cat);
+}, true);
+window.addEventListener('hashchange', () => { render(); window.scrollTo(0,0); });
+
+/* ---------- INIT ---------- */
+render();
+</script>
+</body>
+</html>
